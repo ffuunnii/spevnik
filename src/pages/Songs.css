@@ -1,0 +1,9 @@
+.sb-category-name {
+    color: #222428;
+}
+
+.xc {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

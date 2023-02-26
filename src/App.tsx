@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from 'react';
 import { Redirect, Route } from 'react-router-dom';
 import {
   IonApp,
@@ -7,13 +8,16 @@ import {
   IonTabBar,
   IonTabButton,
   IonTabs,
-  setupIonicReact
+  setupIonicReact,
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import { listOutline, musicalNotesOutline, logInOutline} from 'ionicons/icons';
 import Songs from './pages/Songs';
 import Playlists from './pages/Playlists';
 import Login from './pages/Login';
+import API from './api';
+import Songadd from './pages/Songadd';
+import Playlistadd from './pages/Playlistadd';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -33,8 +37,10 @@ import '@ionic/react/css/display.css';
 
 /* Theme variables */
 import './theme/variables.css';
-import React, { useEffect, useState } from 'react';
-import API from './api';
+import SongDetail from './pages/SongDetail';
+import Category from './pages/Category';
+import PlaylistDetail from './pages/PlaylistDetail';
+
 
 setupIonicReact();
 
@@ -74,11 +80,26 @@ const App: React.FC = () => {
             <Route exact path="/playlists">
               <Playlists />
             </Route>
-            <Route path="/login">
+            <Route exact path="/login">
               <Login setUserData={setUserData}/>
             </Route>
             <Route exact path="/">
               <Redirect to="/songs" />
+            </Route>
+            <Route exact path="/songadd">
+              <Songadd />
+            </Route>
+            <Route exact path="/playlistadd">
+              <Playlistadd />
+            </Route>
+            <Route path="/songs/:id">
+              <SongDetail categories={categories} />
+            </Route>
+            <Route path="/categories/:id">
+              <Category categories={categories} />
+            </Route>
+            <Route path="/playlist/:id">
+              <PlaylistDetail categories={categories} />
             </Route>
           </IonRouterOutlet>
           <IonTabBar slot="bottom">

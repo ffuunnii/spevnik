@@ -1,0 +1,17 @@
+.chords {
+    font-weight: bold;
+}
+
+.line {
+    font-family: 'Inconsolata', monospace;
+}
+
+.sb-song {
+    white-space: pre;
+}
+
+@media print {
+    .xc {
+        border-left: none;
+    }
+ }
