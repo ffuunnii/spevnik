@@ -1,5 +1,5 @@
 import { IonContent, IonPage, IonItemSliding, IonItem, IonItemOption, IonLabel, IonIcon, IonItemOptions, IonHeader, IonToolbar, IonText } from '@ionic/react';
-import { add  } from 'ionicons/icons';
+import { remove  } from 'ionicons/icons';
 import React, { useEffect, useState } from 'react';
 import { RouteComponentProps, withRouter } from 'react-router';
 import './PlaylistDetail.css';
@@ -39,6 +39,19 @@ const PlaylistDetail: React.FC<PlaylistDetailProps> = ({match, categories}) => {
         }
     }, [match.params, playlist]);
 
+    const removeSongFromPlaylist = (song: any) => {
+        const index = playlist.songs_id.indexOf(song.id);
+        if (index > -1) { // only splice array when item is found
+            playlist.songs_id.splice(index, 1); // 2nd parameter means remove one item only
+        }
+        console.log("Updated playlist: ", playlist);
+
+        let filteredSongs = songs.filter((s: any) => s !== song);
+        setSongs(filteredSongs);
+
+        
+    };
+
     return (
         <IonPage>
             <IonHeader>
@@ -51,12 +64,12 @@ const PlaylistDetail: React.FC<PlaylistDetailProps> = ({match, categories}) => {
                     return (
                         <IonItemSliding key={i}>
                             <IonItem button={true} href={`/songs/${song.id}`} style={{borderLeft: `10px solid ${getCategoryColor(song.category_id)}`}}>
-                            <IonLabel>{song.name}</IonLabel>
+                            <IonLabel>{`${song.name}`/*`(${playlist && playlist.songs_id && playlist.songs_id.indexOf(song.id)})`*/}</IonLabel>
                             </IonItem>
                             {localStorage.loggedIn && <IonItemOptions side="end">
-                            <IonItemOption color="primary" onClick={() => {}}>
-                                <IonIcon slot="start" icon={add} />
-                                Pridať do playlistu
+                            <IonItemOption color="danger" onClick={() => {removeSongFromPlaylist(song);}}>
+                                <IonIcon slot="start" icon={remove} />
+                                Odstrániť
                             </IonItemOption>
                             </IonItemOptions>}
                         </IonItemSliding>

@@ -1,7 +1,11 @@
 import React, {useState} from 'react';
-import { IonContent, IonPage, IonDatetime, IonInput, IonList, IonItemDivider, IonItem, IonButton } from '@ionic/react';
+import { IonContent, IonPage, IonDatetime, IonInput, IonList, IonItemDivider, IonItem, IonButton, IonLabel } from '@ionic/react';
 
-const Playlistadd: React.FC = () => {
+interface PlaylistaddPropsProps {
+    
+  }
+
+const Playlistadd: React.FC<PlaylistaddPropsProps> = () => {
     const [name, setName] = useState<string>("");
     const [date, setDate] = useState<any>();
 
@@ -19,9 +23,8 @@ const Playlistadd: React.FC = () => {
                     </IonItem>
                     <IonButton expand="full" onClick={() => {console.log({name, date})}}>Vytvoriť</IonButton>
                 </IonList>
-                
             </IonContent>
-            </IonPage>
+        </IonPage>
     );
 };
 

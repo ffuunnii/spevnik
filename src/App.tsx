@@ -50,8 +50,6 @@ const App: React.FC = () => {
 
   let loggedIn : boolean = localStorage.loggedIn;
 
-  
-
   useEffect(() => {
     if (userData) console.log(userData);
   }, [userData]);
