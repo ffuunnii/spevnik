@@ -1,93 +1,61 @@
-import React, { } from 'react';
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
-/*
-const chordMapping = {
+import React, { useState } from 'react';
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonItem, IonList, IonSelect, IonSelectOption, IonButton } from '@ionic/react';
+import { RouteComponentProps, withRouter } from 'react-router';
+
+const chordMapping: { [key: string]: string; } = {
     "Bm": "Hm",
     "B": "H",
     "B♭": "B ",
     "B♭m": "Bm "
 }
 
-const categories = [
-    {
-        "id": 1,
-        "name": "Adoračné",
-        "color": "#F1AB86"
-    },
-    {
-        "id": 2,
-        "name": "Adventné",
-        "color": "#F7DBA7"
-    },
-    {
-        "id": 3,
-        "name": "Cez rok - obetovanie",
-        "color": "#78290F"
-    },
-    {
-        "id": 4,
-        "name": "Cez rok - úvod",
-        "color": "#485696"
-    },
-    {
-        "id": 5,
-        "name": "Cez rok - zvyšok",
-        "color": "#9CAFB7"
-    },
-    {
-        "id": 6,
-        "name": "Ku svätým a príležitostné",
-        "color": "#81E4DA"
-    },
-    {
-        "id": 7,
-        "name": "Liturgické",
-        "color": "#F3E9DC"
-    },
-    {
-        "id": 8,
-        "name": "Mariánske",
-        "color": "#758BFD"
-    },
-    {
-        "id": 9,
-        "name": "Pôstne",
-        "color": "#54428E"
-    },
-    {
-        "id": 10,
-        "name": "Svadobné",
-        "color": "#CDC392"
-    },
-    {
-        "id": 11,
-        "name": "Veľkonočné",
-        "color": "#BCE784"
-    },
-    {
-        "id": 12,
-        "name": "Vianočné",
-        "color": "#EEE5E9"
-    },
-    {
-        "id": 13,
-        "name": "Žalmy",
-        "color": "#297373"
-    }
-];*/
+interface SongaddProps extends RouteComponentProps {
+    categories?: any;
+}
 
-const Songadd: React.FC = () => {
+const Songadd: React.FC<SongaddProps> = ({match, categories}) => {
+
+    const [category, setCategory] = useState<any>(null);
+    const [jsonSong, setJsonSong] = useState<string>("");
+    
 
     const showFile = async (e: any) => {
-        e.preventDefault()
-        const reader = new FileReader()
+        e.preventDefault();
+        const reader = new FileReader();
+        reader.readAsText(e.target.files[0]);
         reader.onload = async (e: any) => { 
-          const text = (e.target.result)
-          console.log(text)
+            const text = (e.target.result);
+            const lines = text.split('\n');
+            const songTitle = getElemValue(lines.find((l: string | string[]) => l.includes(`<span class='title_Chordastic'>`))).replace(/(\r\n|\n|\r)/gm, "");
+            let jsonString = `{ "name": "${songTitle}", "content": [`;
+            const firstLineIndex = lines.indexOf(lines.find((l: string | string[]) => l.includes(`<span class='note_chordastic'>`)));
+            const lastLineIndex = lines.indexOf(lines.find((l: string | string[]) => l.includes(`Created by Chordastic Software`)));
+            let chordLine = false;
+            for (const i in lines) {
+                if (i >= firstLineIndex && i < lastLineIndex) {
+                    let line = lines[i].replace(/(\r\n|\n|\r)/gm, "");
+
+                    let newPart = '';
+                    if (line.includes(`<span class='note_chordastic'>`)) {
+                        newPart = `{ "chords": ${parseChords(line)}, `;
+                        chordLine = true;
+                    } else {
+                        if (chordLine) {
+                            newPart = ` "text": "${escapeText(line)}"},`;
+                        } else {
+                            newPart = `{ "chords": [], "text": "${escapeText(line)}"},`;
+                        }
+                        chordLine = false;
+                    }
+                    jsonString += newPart;
+                }
+            }
+            jsonString = jsonString.replace(/,\s*$/, "");
+            jsonString += `]}`;
+            setJsonSong(jsonString);
         };
-        reader.readAsText(e.target.files[0])
     }
-/*
+
     const getElemValue = (elStr: string) => {
         let startIdx = elStr.indexOf('<');
         let endIdx = elStr.indexOf('>');
@@ -135,26 +103,20 @@ const Songadd: React.FC = () => {
 
         const chords = parsedStr.split(/(\s+)/).filter( e => e.trim().length > 0);
         let jsonChords = `[`;
-        for (let i in chords) {
-            let ch = chords[i];
+        chords.forEach((ch, i) => {
             let prevP = parsedStr.indexOf(chords[i - 1]);
             let p = parsedStr.indexOf(ch, prevP);
             jsonChords += `{"chord": "${replaceChords(ch)}", "pos": ${p}},`;
-        }
+        });
         jsonChords = jsonChords.replace(/,\s*$/, "");
         return `${jsonChords}]`;
-    }
-
-    const getCategoryIdFromName = (name: string) => {
-        let categoryName = `${name[0].toUpperCase()}${name.substring(1)}`;
-        return categories.find(c => c.name === categoryName).id;
     }
 
     const escapeText = (text: string) => {
         if (!text.trim()) return ``;
         else return `${text.replace(/\"/g, '\\"')}`;
     }
-        
+/*        
     let jsonString = `[`;
     let id = 1;
     for (const d of dirs) {
@@ -210,10 +172,25 @@ const Songadd: React.FC = () => {
                 </IonToolbar>
             </IonHeader>
             <IonContent fullscreen>
+                <IonList>
+                    <IonItem>
+                        <IonSelect placeholder="Vyberte kategóriu"
+                            onIonChange={(e) => setCategory(e.detail.value)} 
+                            onIonCancel={() => console.log('ionCancel fired')}>
+                        {categories && categories.map((category: { color: any; id: any; name: any; }, i: React.Key | null | undefined) => {
+                            return (
+                                <IonSelectOption value={category.id} key={category.id}>{category.name}</IonSelectOption>
+                            );
+                        })}
+                        </IonSelect>
+                    </IonItem>
+                </IonList>
                 <input type="file" onChange={(e) => showFile(e)} />
+                <IonButton onClick={() => { let objSong = JSON.parse(jsonSong); objSong.category_id = category; console.log(objSong); }}>Pridať pieseň</IonButton>
             </IonContent>
+            
         </IonPage>
     );
 };
 
-export default Songadd;
+export default withRouter(Songadd);

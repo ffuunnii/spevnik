@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { RouteComponentProps, withRouter } from 'react-router';
 import './Category.css';
 import importedSongs from '../songs.json';
+import { useLocalStorage } from 'usehooks-ts';
 
 interface CategoryProps extends RouteComponentProps {
     categories?: any;
@@ -12,6 +13,7 @@ interface CategoryProps extends RouteComponentProps {
 const Category: React.FC<CategoryProps> = ({match, categories}) => {
     const [songs, setSongs] = useState<any>(null);
     const [category, setCategory] = useState<any>(null);
+    const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
 
     useEffect(() => {
         let params : any = match.params;
@@ -39,7 +41,7 @@ const Category: React.FC<CategoryProps> = ({match, categories}) => {
                             <IonItem button={true} href={`/songs/${song.id}`} style={{borderLeft: category && `10px solid ${category.color}`}}>
                             <IonLabel>{song.name}</IonLabel>
                             </IonItem>
-                            {localStorage.loggedIn && <IonItemOptions side="end">
+                            {loggedIn && <IonItemOptions side="end">
                             <IonItemOption color="primary" onClick={() => {}}>
                                 <IonIcon slot="start" icon={add} />
                                 Pridať do playlistu

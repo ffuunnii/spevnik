@@ -1,11 +1,4 @@
-import { IonContent, IonPage, IonFab, IonFabButton, IonIcon,  IonButtons,
-    IonButton,
-    IonModal,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle
-} from '@ionic/react';
+import { IonContent, IonPage, IonFab, IonFabButton,  IonToast, IonIcon, IonLabel, IonButtons, IonInput, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle, IonProgressBar } from '@ionic/react';
 import { OverlayEventDetail } from '@ionic/core/components';
 import { addOutline, musicalNote } from 'ionicons/icons';
 import React, { useEffect, useState, useRef } from 'react';
@@ -14,6 +7,7 @@ import './SongDetail.css';
 import songs from '../songs.json';
 import API from '../api';
 import { format, parseISO } from 'date-fns';
+import { useLocalStorage } from 'usehooks-ts';
 
 interface SongDetailProps extends RouteComponentProps {
     categories?: any;
@@ -21,16 +15,42 @@ interface SongDetailProps extends RouteComponentProps {
 
 const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
     const [song, setSong] = useState<any>(null);
+    const [action, setAction] = useState<string>("");
     const [chordView, setChordView] = useState('block');
     const [playlists, setPlaylists] = useState<any>(null);
+    const [progress, setProgress] = useState(0);
+    const [uploading, setUploading] = useState(false);
     const modal = useRef<HTMLIonModalElement>(null);
+    const modalRecording = useRef<HTMLIonModalElement>(null);
+    const [recordingName, setRecordingName] = useState<string>("");
+    const [recordingFile, setRecordingFile] = useState<any>(null);
+    const [showToastErrorRecording, setShowToastErrorRecording] = useState(false);
+    const [showToastPlaylist, setShowToastPlaylist] = useState(false);
+    const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
+    const [focusMode, setFocusMode] = useLocalStorage('focusMode', false);
     const maxLineLength = 36;
+    const timerRef : any = useRef();
+    const isLongPress : any = useRef();
 
     const mode = (arr: any) => {
         return arr.sort((a: any,b: any) =>
               arr.filter((v: any) => v===a).length
             - arr.filter((v: any) => v===b).length
         ).pop();
+    }
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+          setProgress((prevProgress) => prevProgress + 0.01);
+        }, 50);
+    
+        return () => clearInterval(interval);
+      }, [uploading]);
+
+      if (progress > 1) {
+        setTimeout(() => {
+          setProgress(0);
+        }, 1000);
     }
 
     useEffect(() => {
@@ -75,6 +95,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
                 newSong.content = newTruncatedContent;
                 console.log(newSong);
                 setSong(newSong);
+                document.title = newSong.name;
             }
         }
     }, [song, match]);
@@ -112,13 +133,10 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
             songs_id.push(song.id);
             console.log("Added song ID: " + song.id + " to array: " + JSON.stringify(songs_id));
             modal.current?.dismiss('confirm');
+            setShowToastPlaylist(true);
         } else {
             console.log("Song is already in playlist");
         }        
-    }
-
-    function confirm() {
-        modal.current?.dismiss('confirm');
     }
 
     function onWillDismiss(ev: CustomEvent<OverlayEventDetail>) {
@@ -127,9 +145,73 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
         }
     }
 
+    function confirmRecording() {
+        if (recordingFile && recordingName) {
+            let recordingObj = {name: recordingName, file: recordingFile, song_ID: song.id /* user ID*/};
+            console.log(recordingObj);
+            setUploading(true);
+            modalRecording.current?.dismiss('confirm');
+            setRecordingFile(null);
+            setRecordingName("");
+        } else {
+            setShowToastErrorRecording(true);
+        }
+    }
+
+    function onWillDismissRecording(ev: CustomEvent<OverlayEventDetail>) {
+        if (ev.detail.role === 'confirm') {
+            return;
+        }
+    }
+
+    
+    function handleOnClick() {
+      console.log('handleOnClick');
+        if ( isLongPress.current ) {
+            console.log('Is long press - not continuing.');
+            return;
+        }
+        setAction('click')
+    }
+
+    function handleOnMouseDown() {
+        console.log('handleOnMouseDown');
+        startPressTimer();
+      }
+      
+      function handleOnTouchStart() {
+        console.log('handleOnTouchStart');
+        startPressTimer();
+      }
+    
+    function handleOnMouseUp() {
+      console.log('handleOnMouseUp');
+      clearTimeout(timerRef.current);
+    }
+    
+    
+    function handleOnTouchEnd() {
+      console.log('handleOnTouchEnd');
+      clearTimeout(timerRef.current);
+    }
+
+    function startPressTimer() {
+        isLongPress.current = false;
+        timerRef.current = setTimeout(() => {
+            isLongPress.current = true;
+            setAction('longpress');
+            setFocusMode((prevValue: boolean) => !prevValue);
+            console.log("longpress");
+        }, 500)
+    }
+
     return (
         <IonPage>
-            <IonContent fullscreen>
+            <IonContent fullscreen onClick={handleOnClick}
+  onMouseDown={handleOnMouseDown}
+  onMouseUp={handleOnMouseUp}
+  onTouchStart={handleOnTouchStart}
+  onTouchEnd={handleOnTouchEnd}>
                 <div className="xc" style={{borderLeft: song && `5px solid ${getCategoryColor(song.category_id)}`}}>
                     <div className="sb-song">
                         {song && song.content.map((line: { chords: { chord: string, pos: number }[]; text: string }, i: React.Key) => {
@@ -142,19 +224,39 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
                             );
                         })}
                     </div>
+                    <pre>Nahrávka 1</pre>
+                    <audio controls>
+                        <source src="https://spevnik.sbb.sk/assets/media/1.mp3" type="audio/mpeg"></source>
+                    </audio>
+                    <IonButton style={{margin: `20px`}} id="open-modal-recording" onClick={() => {}}>Pridať nahrávku</IonButton>
+                    <IonToast isOpen={showToastErrorRecording} onDidDismiss={() => setShowToastErrorRecording(false)} message="Zadajte názov a vyberte súbor" duration={1500} />
+                    <IonModal ref={modalRecording} trigger="open-modal-recording" onWillDismiss={(ev) => onWillDismissRecording(ev)}>
+                        <IonHeader>
+                            <IonToolbar>
+                                <IonButtons slot="start">
+                                    <IonButton onClick={() => modalRecording.current?.dismiss()}>Zrušiť</IonButton>
+                                </IonButtons>
+                                <IonTitle>Pridať nahrávku</IonTitle>
+                                <IonButtons slot="end">
+                                    <IonButton strong={true} onClick={() => confirmRecording()}>Hotovo</IonButton>
+                                </IonButtons>
+                            </IonToolbar>
+                        </IonHeader>
+                        <IonContent className="ion-padding">
+                            <IonLabel position="floating">Názov nahrávky</IonLabel>
+                            <IonInput value={recordingName} placeholder="Názov, napríklad hlas 1" onIonChange={e => setRecordingName(e.detail.value!)}></IonInput>
+                            <div><label>Vybrať súbor:</label></div>
+                            <input type="file" onChange={(event: React.ChangeEvent<HTMLInputElement>) => setRecordingFile(event.target.files ? event.target.files[0] : null)} />
+                            {/* https://dev.to/jbrocher/react-tips-tricks-uploading-a-file-with-a-progress-bar-3m5p */}
+                            {uploading && <IonProgressBar value={progress}></IonProgressBar>}
+                        </IonContent>
+                    </IonModal>
                 </div>
+                
                 <IonModal ref={modal} trigger="open-modal" onWillDismiss={(ev) => onWillDismiss(ev)}>
                     <IonHeader>
                         <IonToolbar>
-                        <IonButtons slot="start">
-                            <IonButton onClick={() => modal.current?.dismiss()}>Zrušiť</IonButton>
-                        </IonButtons>
-                        <IonTitle>Pridať do playlistu</IonTitle>
-                        <IonButtons slot="end">
-                            <IonButton strong={true} onClick={() => confirm()}>
-                            Hotovo
-                            </IonButton>
-                        </IonButtons>
+                            <IonTitle>Pridať do playlistu</IonTitle>                            
                         </IonToolbar>
                     </IonHeader>
                     <IonContent className="ion-padding">
@@ -175,12 +277,18 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
                         </IonCard>
                     </IonContent>
                 </IonModal>
-                <IonFab slot="fixed" vertical="bottom" horizontal="end">
+                <IonToast isOpen={showToastPlaylist} onDidDismiss={() => setShowToastPlaylist(false)} message="Pesnička bola pridaná do playlistu" duration={1500} />
+                {!focusMode && <IonFab slot="fixed" vertical="bottom" horizontal="end">
                     <IonFabButton onClick={() => {chordView === 'block' ? setChordView('none') : setChordView('block')}}>
                         <IonIcon icon={musicalNote} />
                     </IonFabButton>
-                </IonFab>
-                {localStorage.loggedIn && <IonFab slot="fixed" vertical="top" horizontal="end">
+                </IonFab>}
+                {/*<IonFab slot="fixed" vertical="top" horizontal="start">
+                    <IonFabButton id="open-modal-recording">
+                        <IonIcon icon={micOutline} />
+                    </IonFabButton>
+                </IonFab>*/}
+                {!focusMode && loggedIn && <IonFab slot="fixed" vertical="top" horizontal="end">
                     <IonFabButton id="open-modal" onClick={openPlaylistModal} color="success">
                         <IonIcon icon={addOutline} />
                     </IonFabButton>

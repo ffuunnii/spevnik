@@ -6,6 +6,7 @@ import './PlaylistDetail.css';
 import importedSongs from '../songs.json';
 import { format, parseISO } from 'date-fns';
 import API from '../api';
+import { useLocalStorage } from 'usehooks-ts';
 
 interface PlaylistDetailProps extends RouteComponentProps {
     categories?: any;
@@ -14,6 +15,7 @@ interface PlaylistDetailProps extends RouteComponentProps {
 const PlaylistDetail: React.FC<PlaylistDetailProps> = ({match, categories}) => {
     const [songs, setSongs] = useState<any>(null);
     const [playlist, setPlaylist] = useState<any>(null);
+    const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
 
     const getCategoryColor = (categoryId: any) => {
         return categories && categories.find((c: { id: any; }) => c.id === categoryId).color;
@@ -66,7 +68,7 @@ const PlaylistDetail: React.FC<PlaylistDetailProps> = ({match, categories}) => {
                             <IonItem button={true} href={`/songs/${song.id}`} style={{borderLeft: `10px solid ${getCategoryColor(song.category_id)}`}}>
                             <IonLabel>{`${song.name}`/*`(${playlist && playlist.songs_id && playlist.songs_id.indexOf(song.id)})`*/}</IonLabel>
                             </IonItem>
-                            {localStorage.loggedIn && <IonItemOptions side="end">
+                            {loggedIn && <IonItemOptions side="end">
                             <IonItemOption color="danger" onClick={() => {removeSongFromPlaylist(song);}}>
                                 <IonIcon slot="start" icon={remove} />
                                 Odstrániť

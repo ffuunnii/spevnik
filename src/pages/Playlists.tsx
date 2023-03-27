@@ -4,9 +4,11 @@ import API from '../api';
 import { add } from 'ionicons/icons';
 import React, { useEffect, useState } from 'react';
 import { format, parseISO } from 'date-fns';
+import { useLocalStorage } from 'usehooks-ts';
 
 const Playlists: React.FC = () => {
   const [playlists, setPlaylists] = useState<Array<any>>();
+  const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
 
   useEffect(() => {
     API.get("/playlists")
@@ -46,7 +48,7 @@ const Playlists: React.FC = () => {
                 </IonCard>
               );
         })}
-        {localStorage.loggedIn && <IonFab slot="fixed" vertical="bottom" horizontal="end">
+        {loggedIn && <IonFab slot="fixed" vertical="bottom" horizontal="end">
           <IonFabButton href="/playlistadd">
             <IonIcon icon={add} />
           </IonFabButton>

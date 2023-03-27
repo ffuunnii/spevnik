@@ -11,7 +11,7 @@ import {
   setupIonicReact,
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import { listOutline, musicalNotesOutline, logInOutline} from 'ionicons/icons';
+import { listOutline, musicalNotesOutline, logInOutline, searchOutline} from 'ionicons/icons';
 import Songs from './pages/Songs';
 import Playlists from './pages/Playlists';
 import Login from './pages/Login';
@@ -40,6 +40,8 @@ import './theme/variables.css';
 import SongDetail from './pages/SongDetail';
 import Category from './pages/Category';
 import PlaylistDetail from './pages/PlaylistDetail';
+import Search from './pages/Search';
+import { useLocalStorage } from 'usehooks-ts';
 
 
 setupIonicReact();
@@ -47,8 +49,8 @@ setupIonicReact();
 const App: React.FC = () => {
   const [userData, setUserData] = useState<any>();
   const [categories, setCategories] = useState<Array<any>>();
-
-  let loggedIn : boolean = localStorage.loggedIn;
+  const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
+  const [focusMode, setFocusMode] = useLocalStorage('focusMode', false);
 
   useEffect(() => {
     if (userData) console.log(userData);
@@ -78,6 +80,9 @@ const App: React.FC = () => {
             <Route exact path="/playlists">
               <Playlists />
             </Route>
+            <Route exact path="/search">
+              <Search categories={categories} />
+            </Route>
             <Route exact path="/login">
               <Login setUserData={setUserData}/>
             </Route>
@@ -85,7 +90,7 @@ const App: React.FC = () => {
               <Redirect to="/songs" />
             </Route>
             <Route exact path="/songadd">
-              <Songadd />
+              <Songadd categories={categories} />
             </Route>
             <Route exact path="/playlistadd">
               <Playlistadd />
@@ -100,7 +105,7 @@ const App: React.FC = () => {
               <PlaylistDetail categories={categories} />
             </Route>
           </IonRouterOutlet>
-          <IonTabBar slot="bottom">
+          <IonTabBar slot="bottom" style={{display: `${focusMode ? "none": "flex"}`}}>
             <IonTabButton tab="songs" href="/songs">
               <IonIcon icon={musicalNotesOutline} />
               <IonLabel>Piesne</IonLabel>
@@ -108,6 +113,10 @@ const App: React.FC = () => {
             <IonTabButton tab="playlists" href="/playlists">
               <IonIcon icon={listOutline} />
               <IonLabel>Playlisty</IonLabel>
+            </IonTabButton>
+            <IonTabButton tab="search" href="/search">
+              <IonIcon icon={searchOutline} />
+              <IonLabel>Hľadať</IonLabel>
             </IonTabButton>
             {!loggedIn && <IonTabButton tab="login" href="/login">
               <IonIcon icon={logInOutline} />

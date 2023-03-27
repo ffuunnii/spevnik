@@ -6,6 +6,7 @@ import { useHistory } from "react-router-dom";
 import { IonItem, IonLabel, IonInput, IonButton, IonIcon, IonAlert } from '@ionic/react';
 import './Login.css';
 import API from '../api';
+import { useLocalStorage } from 'usehooks-ts';
 
 function validateEmail(email: string) {
   // eslint-disable-next-line no-control-regex
@@ -23,6 +24,7 @@ const Login: React.FC<LoginProps> = ({setUserData}) => {
   const [password, setPassword] = useState<string>("");
   const [iserror, setIserror] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
+  const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
 
   const handleLogin = () => {
     if (!email) {
@@ -50,10 +52,10 @@ const Login: React.FC<LoginProps> = ({setUserData}) => {
     API.post("/signin", loginData)
     .then(res => {
       if (res.status === 200) {
-        localStorage.setItem('loggedIn', 'loggedIn');
+        setLoggedIn(true);
         setUserData(res.data);
       } else {
-        localStorage.removeItem('loggedIn');
+        setLoggedIn(false);
       }
       history.push("/");
     })
