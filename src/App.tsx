@@ -58,10 +58,9 @@ const App: React.FC = () => {
 
   useEffect(() => {
     API.get("/categories")
-      .then((res: { status: number; data: { categories: React.SetStateAction<any[] | undefined>; }; }) => {
+      .then((res: { status: number; data: Array<any> }) => {
           if (res.status === 200) {
-            setCategories(res.data.categories);
-            console.log(res.data.categories);
+            setCategories(res.data);
           }
         })
         .catch((error: any)=>{

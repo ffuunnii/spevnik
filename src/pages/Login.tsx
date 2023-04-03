@@ -28,18 +28,18 @@ const Login: React.FC<LoginProps> = ({setUserData}) => {
 
   const handleLogin = () => {
     if (!email) {
-      setMessage("Please enter a valid email");
+      setMessage("Zadajte email v správnom tvare");
       setIserror(true);
       return;
     }
     if (validateEmail(email) === false) {
-      setMessage("Your email is invalid");
+      setMessage("Email nie je správne zadaný");
       setIserror(true);
       return;
     }
 
     if (!password || password.length < 6) {
-      setMessage("Please enter your password");
+      setMessage("Zadajte heslo");
       setIserror(true);
       return;
     }

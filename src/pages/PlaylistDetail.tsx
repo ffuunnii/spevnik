@@ -25,11 +25,11 @@ const PlaylistDetail: React.FC<PlaylistDetailProps> = ({match, categories}) => {
         let params : any = match.params;
         if (params.id && playlist === null) {
             API.get("/playlists")
-            .then((res: { status: number; data: { playlists: any }; }) => {
+            .then((res: { status: number; data: Array<any>; }) => {
                 if (res.status === 200) {
-                    if (res.data.playlists.length !== 0) {
-                        const newPlaylist = res.data.playlists.find((p: { id: number; }) => p.id === Number(params.id));
-                        setSongs(importedSongs.filter((s: { id: number; }) => newPlaylist.songs_id.indexOf(s.id) !== -1));
+                    if (res.data.length !== 0) {
+                        const newPlaylist = res.data.find((p: { id: number; }) => p.id === Number(params.id));
+                        setSongs(importedSongs.filter((s: { id: number; }) => newPlaylist.song_ids.indexOf(s.id) !== -1));
                         console.log(newPlaylist);
                         setPlaylist(newPlaylist);
                     }
@@ -39,12 +39,12 @@ const PlaylistDetail: React.FC<PlaylistDetailProps> = ({match, categories}) => {
               
             })
         }
-    }, [match.params, playlist]);
+    }, [playlist]);
 
     const removeSongFromPlaylist = (song: any) => {
-        const index = playlist.songs_id.indexOf(song.id);
+        const index = playlist.song_ids.indexOf(song.id);
         if (index > -1) { // only splice array when item is found
-            playlist.songs_id.splice(index, 1); // 2nd parameter means remove one item only
+            playlist.song_ids.splice(index, 1); // 2nd parameter means remove one item only
         }
         console.log("Updated playlist: ", playlist);
 
@@ -66,7 +66,7 @@ const PlaylistDetail: React.FC<PlaylistDetailProps> = ({match, categories}) => {
                     return (
                         <IonItemSliding key={i}>
                             <IonItem button={true} href={`/songs/${song.id}`} style={{borderLeft: `10px solid ${getCategoryColor(song.category_id)}`}}>
-                            <IonLabel>{`${song.name}`/*`(${playlist && playlist.songs_id && playlist.songs_id.indexOf(song.id)})`*/}</IonLabel>
+                            <IonLabel>{`${song.name}`/*`(${playlist && playlist.song_ids && playlist.song_ids.indexOf(song.id)})`*/}</IonLabel>
                             </IonItem>
                             {loggedIn && <IonItemOptions side="end">
                             <IonItemOption color="danger" onClick={() => {removeSongFromPlaylist(song);}}>

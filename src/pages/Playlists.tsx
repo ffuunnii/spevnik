@@ -3,8 +3,8 @@ import './Playlists.css';
 import API from '../api';
 import { add } from 'ionicons/icons';
 import React, { useEffect, useState } from 'react';
-import { format, parseISO } from 'date-fns';
 import { useLocalStorage } from 'usehooks-ts';
+import { DateTime } from 'luxon';
 
 const Playlists: React.FC = () => {
   const [playlists, setPlaylists] = useState<Array<any>>();
@@ -12,10 +12,10 @@ const Playlists: React.FC = () => {
 
   useEffect(() => {
     API.get("/playlists")
-      .then((res: { status: number; data: { playlists: React.SetStateAction<any[] | undefined>; }; }) => {
+      .then((res: { status: number; data: Array<any>; }) => {
           if (res.status === 200) {
-            setPlaylists(res.data.playlists);
-            console.log(res.data.playlists);
+            setPlaylists(res.data);
+            console.log(res.data);
           }
         })
         .catch((error: any)=>{
@@ -43,7 +43,7 @@ const Playlists: React.FC = () => {
                 <IonCard key={i} button={true} href={`/playlist/${playlist.id}`}>
                   <IonCardHeader>
                     <IonCardTitle>{playlist.name}</IonCardTitle>
-                    <IonCardSubtitle>{format(parseISO(playlist.date), 'd. M. yyyy - HH:mm')}</IonCardSubtitle>
+                    <IonCardSubtitle>{DateTime.fromISO(playlist.date, {zone: 'utc'}).toFormat('d. M. yyyy - HH:mm')}</IonCardSubtitle>
                   </IonCardHeader>
                 </IonCard>
               );

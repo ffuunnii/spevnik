@@ -1,4 +1,4 @@
-import { IonContent, IonPage, IonFab, IonFabButton,  IonToast, IonIcon, IonLabel, IonButtons, IonInput, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle, IonProgressBar } from '@ionic/react';
+import { IonContent, IonPage, IonFab, IonFabButton,  IonToast, IonIcon, IonLabel, IonButtons, IonInput, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle, IonProgressBar, InputChangeEventDetail } from '@ionic/react';
 import { OverlayEventDetail } from '@ionic/core/components';
 import { addOutline, musicalNote } from 'ionicons/icons';
 import React, { useEffect, useState, useRef } from 'react';
@@ -8,26 +8,39 @@ import songs from '../songs.json';
 import API from '../api';
 import { format, parseISO } from 'date-fns';
 import { useLocalStorage } from 'usehooks-ts';
+import axios from 'axios';
+import { useUploadForm } from '../components/hook';
 
 interface SongDetailProps extends RouteComponentProps {
     categories?: any;
 }
 
-const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
+interface RecordingData {
+    name: string;
+    recordingMedia: File | null;
+    song_ID?: number;
+}
+
+const SongDetail: React.FC<SongDetailProps> = ({match, history, categories}) => {
     const [song, setSong] = useState<any>(null);
+    const [recordings, setRecordings] = useState<Array<any>>([]);
     const [action, setAction] = useState<string>("");
+    const [toastRecordingMessage, setToastRecordingMessage] = useState<string>("");
     const [chordView, setChordView] = useState('block');
     const [playlists, setPlaylists] = useState<any>(null);
-    const [progress, setProgress] = useState(0);
     const [uploading, setUploading] = useState(false);
     const modal = useRef<HTMLIonModalElement>(null);
     const modalRecording = useRef<HTMLIonModalElement>(null);
     const [recordingName, setRecordingName] = useState<string>("");
     const [recordingFile, setRecordingFile] = useState<any>(null);
-    const [showToastErrorRecording, setShowToastErrorRecording] = useState(false);
+    const [showToastRecording, setShowToastRecording] = useState(false);
     const [showToastPlaylist, setShowToastPlaylist] = useState(false);
     const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
     const [focusMode, setFocusMode] = useLocalStorage('focusMode', false);
+    const [formValues, setFormValues] = useState<RecordingData>({name: "", recordingMedia: null});
+
+    const { isSuccess, uploadForm, progress } = useUploadForm(process.env.REACT_APP_SONGBOOK_API + "/add/recording");
+
     const maxLineLength = 36;
     const timerRef : any = useRef();
     const isLongPress : any = useRef();
@@ -40,18 +53,32 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
     }
 
     useEffect(() => {
-        const interval = setInterval(() => {
-          setProgress((prevProgress) => prevProgress + 0.01);
-        }, 50);
-    
-        return () => clearInterval(interval);
-      }, [uploading]);
+        if (isSuccess) {
+            API.get("/recordings")
+            .then((res: { status: number; data: Array<any> }) => {
+                if (res.status === 200) {
+                    setRecordings(res.data.filter(r => r.song_id === song.id));
+                    setToastRecordingMessage("Nahrávka bola úspešne pridaná k pesničke");
+                    setShowToastRecording(true);
+                }
+              })
+              .catch((error: any)=>{
+                
+              })
+        }
+    }, [isSuccess]);
 
-      if (progress > 1) {
-        setTimeout(() => {
-          setProgress(0);
-        }, 1000);
-    }
+    useEffect(() => {
+        API.get("/recordings")
+          .then((res: { status: number; data: Array<any> }) => {
+              if (res.status === 200) {
+                setRecordings(res.data.filter(r => r.song_id === song.id));
+              }
+            })
+            .catch((error: any)=>{
+              
+            })
+    });
 
     useEffect(() => {
         let params : any = match.params;
@@ -117,9 +144,9 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
 
     const openPlaylistModal = () => {
         API.get("/playlists")
-            .then((res: { status: number; data: { playlists: React.SetStateAction<any[] | undefined>; }; }) => {
+            .then((res: { status: number; data: Array<any>; }) => {
                 if (res.status === 200) {
-                    setPlaylists(res.data.playlists);
+                    setPlaylists(res.data);
                 }
                 })
                 .catch((error: any)=>{
@@ -127,16 +154,58 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
                 })
     }
 
-    const addSongToPlaylist = (playlistID: number) => {
-        let songs_id = playlists.find((p: { id: number; }) => p.id === playlistID).songs_id;
-        if (songs_id.indexOf(song.id) === -1) {
-            songs_id.push(song.id);
-            console.log("Added song ID: " + song.id + " to array: " + JSON.stringify(songs_id));
+    const addSongToPlaylist = (playlist: { id: number; name: string; date: string; song_ids: Array<any>; user_id: number}) => {
+        let song_ids = playlist.song_ids;
+        if (song_ids.indexOf(song.id) === -1) {
+            song_ids.push(song.id);
+
+            API.post("/update/playlist", {
+                id: playlist.id,
+                name: playlist.name,
+                date: playlist.date,
+                user_id: 1, 
+                songs_id: song_ids
+              })
+            .then((res: any) => {
+               if (res.status === 200) history.push(`/playlist/${playlist.id}`);
+            })
+            .catch((error: any)=>{
+              
+            })
             modal.current?.dismiss('confirm');
             setShowToastPlaylist(true);
         } else {
             console.log("Song is already in playlist");
         }        
+    }
+
+    const handleRecordingNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setRecordingName(event.target.value);
+        setFormValues((prevFormValues) => ({
+          ...prevFormValues,
+          name: event.target.value,
+        }));
+    };
+
+    const handleRecordingFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+
+        if (event.target.files && event.target.files[0]) {
+            const maxAllowedSize = 4.5 * 1024 * 1024;
+            if (event.target.files[0].size > maxAllowedSize) {
+                // Here you can ask your users to load correct file
+                event.target.value = '';
+                setToastRecordingMessage("Vybraný súbor je príliš veľký. Maximálna veľkosť je 4.5MB");
+                setShowToastRecording(true);
+                return;
+            }
+        }
+
+
+        setRecordingFile(event.target.files ? event.target.files[0] : null);
+        setFormValues((prevFormValues) => ({
+            ...prevFormValues,
+            recordingMedia: event.target.files ? event.target.files[0] : null,
+        }));
     }
 
     function onWillDismiss(ev: CustomEvent<OverlayEventDetail>) {
@@ -145,16 +214,22 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
         }
     }
 
-    function confirmRecording() {
+    const confirmRecording = async () => {
         if (recordingFile && recordingName) {
-            let recordingObj = {name: recordingName, file: recordingFile, song_ID: song.id /* user ID*/};
-            console.log(recordingObj);
             setUploading(true);
-            modalRecording.current?.dismiss('confirm');
             setRecordingFile(null);
             setRecordingName("");
+            const formData = new FormData();
+            formData.append("name", formValues.name);
+            formData.append("song_id", song.id);
+            formData.append("user_id", "1");
+            formValues.recordingMedia && formData.append("file", formValues.recordingMedia);            
+            await uploadForm(formData);
+            modalRecording.current?.dismiss('confirm');
+            return setUploading(false);;
         } else {
-            setShowToastErrorRecording(true);
+            setToastRecordingMessage("Zadajte názov nahrávky a vyberte súbor");
+            setShowToastRecording(true);
         }
     }
 
@@ -166,32 +241,26 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
 
     
     function handleOnClick() {
-      console.log('handleOnClick');
         if ( isLongPress.current ) {
-            console.log('Is long press - not continuing.');
             return;
         }
         setAction('click')
     }
 
     function handleOnMouseDown() {
-        console.log('handleOnMouseDown');
         startPressTimer();
       }
       
       function handleOnTouchStart() {
-        console.log('handleOnTouchStart');
         startPressTimer();
       }
     
     function handleOnMouseUp() {
-      console.log('handleOnMouseUp');
       clearTimeout(timerRef.current);
     }
     
     
     function handleOnTouchEnd() {
-      console.log('handleOnTouchEnd');
       clearTimeout(timerRef.current);
     }
 
@@ -201,17 +270,16 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
             isLongPress.current = true;
             setAction('longpress');
             setFocusMode((prevValue: boolean) => !prevValue);
-            console.log("longpress");
         }, 500)
     }
 
     return (
         <IonPage>
             <IonContent fullscreen onClick={handleOnClick}
-  onMouseDown={handleOnMouseDown}
-  onMouseUp={handleOnMouseUp}
-  onTouchStart={handleOnTouchStart}
-  onTouchEnd={handleOnTouchEnd}>
+                onMouseDown={handleOnMouseDown}
+                onMouseUp={handleOnMouseUp}
+                onTouchStart={handleOnTouchStart}
+                onTouchEnd={handleOnTouchEnd}>
                 <div className="xc" style={{borderLeft: song && `5px solid ${getCategoryColor(song.category_id)}`}}>
                     <div className="sb-song">
                         {song && song.content.map((line: { chords: { chord: string, pos: number }[]; text: string }, i: React.Key) => {
@@ -224,12 +292,18 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
                             );
                         })}
                     </div>
-                    <pre>Nahrávka 1</pre>
-                    <audio controls>
-                        <source src="https://spevnik.sbb.sk/assets/media/1.mp3" type="audio/mpeg"></source>
-                    </audio>
+                    {recordings.length !== 0 && recordings.map((r: any) => {
+                        return (
+                            <div key={r.id}>
+                                <pre>{r.name}</pre>
+                                <audio controls>
+                                    <source src={r.pathtofile} type="audio/mpeg"></source>
+                                </audio>
+                            </div>
+                        );
+                    })}
                     <IonButton style={{margin: `20px`}} id="open-modal-recording" onClick={() => {}}>Pridať nahrávku</IonButton>
-                    <IonToast isOpen={showToastErrorRecording} onDidDismiss={() => setShowToastErrorRecording(false)} message="Zadajte názov a vyberte súbor" duration={1500} />
+                    <IonToast isOpen={showToastRecording} onDidDismiss={() => setShowToastRecording(false)} message={toastRecordingMessage} duration={1500} />
                     <IonModal ref={modalRecording} trigger="open-modal-recording" onWillDismiss={(ev) => onWillDismissRecording(ev)}>
                         <IonHeader>
                             <IonToolbar>
@@ -244,9 +318,9 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
                         </IonHeader>
                         <IonContent className="ion-padding">
                             <IonLabel position="floating">Názov nahrávky</IonLabel>
-                            <IonInput value={recordingName} placeholder="Názov, napríklad hlas 1" onIonChange={e => setRecordingName(e.detail.value!)}></IonInput>
+                            <IonInput value={recordingName} placeholder="Názov, napríklad hlas 1" onIonChange={(event: any) => {handleRecordingNameChange(event)}}></IonInput>
                             <div><label>Vybrať súbor:</label></div>
-                            <input type="file" onChange={(event: React.ChangeEvent<HTMLInputElement>) => setRecordingFile(event.target.files ? event.target.files[0] : null)} />
+                            <input type="file" onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleRecordingFileChange(event)} accept=".m4a,.mp3" />
                             {/* https://dev.to/jbrocher/react-tips-tricks-uploading-a-file-with-a-progress-bar-3m5p */}
                             {uploading && <IonProgressBar value={progress}></IonProgressBar>}
                         </IonContent>
@@ -260,9 +334,9 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
                         </IonToolbar>
                     </IonHeader>
                     <IonContent className="ion-padding">
-                    {playlists && playlists.map((playlist: { id: any; name: boolean | React.ReactChild | React.ReactFragment | React.ReactPortal | null | undefined; date: any; }, i: React.Key | null | undefined) => {
+                    {playlists && playlists.map((playlist: { id: number; name: string; date: string; song_ids: Array<any>; user_id: number}, i: React.Key | null | undefined) => {
                         return (
-                            <IonCard key={i} button={true} onClick={() => {addSongToPlaylist(playlist.id);}}>
+                            <IonCard key={i} button={true} onClick={() => {addSongToPlaylist(playlist);}}>
                             <IonCardHeader>
                                 <IonCardTitle>{playlist.name}</IonCardTitle>
                                 <IonCardSubtitle>{format(parseISO(playlist.date), 'd. M. yyyy - HH:mm')}</IonCardSubtitle>
@@ -270,7 +344,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, categories}) => {
                             </IonCard>
                         );
                     })}
-                    <IonCard button={true} href="/playlistadd" onClick={() => {}}>
+                    <IonCard button={true} href={`/playlistadd?songid=${song?.id}`}>
                         <IonCardHeader>
                             <IonCardTitle>Nový playlist</IonCardTitle>
                         </IonCardHeader>
