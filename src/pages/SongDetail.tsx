@@ -259,6 +259,13 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
         }, 500)
     }
 
+    const getAudioType = (filename: string) : string => {
+        const fileExt = filename.split('.').pop();
+        if (fileExt === 'mp3') return `audio/mpeg`;
+        else if (fileExt === 'm4a') return `audio/x-m4a`;
+        else return ``;
+    }
+
     return (
         <IonPage>
             <IonContent fullscreen onClick={handleOnClick}
@@ -283,7 +290,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                             <div key={r.id}>
                                 <pre style={{textAlign: "center"}}>{r.name}</pre>
                                 <audio controls>
-                                    <source src={r.pathtofile} type="audio/mpeg"></source>
+                                    <source src={r.pathtofile} type={getAudioType(r.pathtofile)}></source>
                                 </audio>
                                 <IonIcon icon={trashOutline} style={{cursor: "pointer", fontSize: "20px", height: "54px", verticalAlign: "top", marginLeft: "10px"}}
                                     onClick={() => {deleteRecording(r)}}></IonIcon>
