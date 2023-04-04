@@ -16,7 +16,7 @@ interface PlaylistDetailProps extends RouteComponentProps {
 const PlaylistDetail: React.FC<PlaylistDetailProps> = ({match, categories, songs, playlists}) => {
     const [playlistSongs, setPlaylistSongs] = useState<any>(null);
     const [playlist, setPlaylist] = useState<any>(null);
-    const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
+    const [loggedIn] = useLocalStorage('loggedIn', false);
 
     const getCategoryColor = (categoryId: any) => {
         return categories && categories.find((c: { id: any; }) => c.id === categoryId).color;

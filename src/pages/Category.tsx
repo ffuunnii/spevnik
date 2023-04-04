@@ -1,9 +1,7 @@
-import { IonContent, IonHeader, IonIcon, IonPage, IonTitle, IonToolbar, IonItem, IonLabel, IonItemSliding, IonItemOption, IonItemOptions } from '@ionic/react';
-import { add  } from 'ionicons/icons';
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonItem, IonLabel } from '@ionic/react';
 import React, { useEffect, useState } from 'react';
 import { RouteComponentProps, withRouter } from 'react-router';
 import './Category.css';
-import { useLocalStorage } from 'usehooks-ts';
 
 interface CategoryProps extends RouteComponentProps {
     categories?: any;
@@ -12,7 +10,6 @@ interface CategoryProps extends RouteComponentProps {
 
 const Category: React.FC<CategoryProps> = ({match, songs, categories}) => {
     const [category, setCategory] = useState<any>(null);
-    const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
 
     useEffect(() => {
         let params : any = match.params;
@@ -31,17 +28,9 @@ const Category: React.FC<CategoryProps> = ({match, songs, categories}) => {
             <IonContent fullscreen>
                 {category && songs && songs.sort((a: { name: number; },b: { name: number; }) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0)).filter((s: any) => (s.category_id === category.id)).map((song: { id: any; category_id: any; name: boolean | null | undefined; }, i: React.Key) => {
                     return (
-                        <IonItemSliding key={i}>
-                            <IonItem button={true} href={`/songs/${song.id}`} style={{borderLeft: category && `10px solid ${category.color}`}}>
+                        <IonItem key={i} button={true} href={`/songs/${song.id}`} style={{borderLeft: category && `10px solid ${category.color}`}}>
                             <IonLabel>{song.name}</IonLabel>
-                            </IonItem>
-                            {loggedIn && <IonItemOptions side="end">
-                            <IonItemOption color="primary" onClick={() => {}}>
-                                <IonIcon slot="start" icon={add} />
-                                Pridať do playlistu
-                            </IonItemOption>
-                            </IonItemOptions>}
-                        </IonItemSliding>
+                        </IonItem>
                     );
                 })}
             </IonContent>

@@ -1,4 +1,4 @@
-import { IonContent, IonPage, IonFab, IonFabButton,  IonToast, IonIcon, IonLabel, IonButtons, IonInput, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle, IonProgressBar, InputChangeEventDetail } from '@ionic/react';
+import { IonContent, IonPage, IonAlert, IonFab, IonFabButton,  IonToast, IonIcon, IonLabel, IonButtons, IonInput, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle, IonProgressBar } from '@ionic/react';
 import { OverlayEventDetail } from '@ionic/core/components';
 import { addOutline, musicalNote, pencil, trash, trashOutline } from 'ionicons/icons';
 import React, { useEffect, useState, useRef } from 'react';
@@ -24,7 +24,7 @@ interface RecordingData {
 
 const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, songs, playlists, recordings}) => {
     const [song, setSong] = useState<any>(null);
-    const [action, setAction] = useState<string>("");
+    const [showAlert, setShowAlert] = useState(false);
     const [toastRecordingMessage, setToastRecordingMessage] = useState<string>("");
     const [chordView, setChordView] = useState('block');
     const [uploading, setUploading] = useState(false);
@@ -34,7 +34,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
     const [recordingFile, setRecordingFile] = useState<any>(null);
     const [showToastRecording, setShowToastRecording] = useState(false);
     const [showToastPlaylist, setShowToastPlaylist] = useState(false);
-    const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
+    const [loggedIn] = useLocalStorage('loggedIn', false);
     const [focusMode, setFocusMode] = useLocalStorage('focusMode', false);
     const [formValues, setFormValues] = useState<RecordingData>({name: "", recordingMedia: null});
 
@@ -231,10 +231,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
 
     
     function handleOnClick() {
-        if ( isLongPress.current ) {
-            return;
-        }
-        setAction('click')
+        if ( isLongPress.current ) return;
     }
 
     function handleOnMouseDown() {
@@ -258,7 +255,6 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
         isLongPress.current = false;
         timerRef.current = setTimeout(() => {
             isLongPress.current = true;
-            setAction('longpress');
             setFocusMode((prevValue: boolean) => !prevValue);
         }, 500)
     }
@@ -349,7 +345,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                     </IonFabButton>
                 </IonFab>}
                 {!focusMode && loggedIn && song && <IonFab slot="fixed" vertical="bottom" horizontal="start">
-                    <IonFabButton color="danger" onClick={() => {deleteSong(song)}}>
+                    <IonFabButton color="danger" onClick={() => {setShowAlert(true);}}>
                         <IonIcon icon={trash} />
                     </IonFabButton>
                 </IonFab>}
@@ -363,6 +359,26 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                         <IonIcon icon={addOutline} />
                     </IonFabButton>
                 </IonFab>}
+                <IonAlert
+                    isOpen={showAlert}
+                    onDidDismiss={() => setShowAlert(false)}
+                    header="Potvrdiť vymazanie"
+                    message={`Naozaj chcete vymazať pieseň: ${song?.name}`}
+                    buttons={[{
+                        text: 'Zrušiť',
+                        role: 'cancel',
+                        handler: () => {
+                            setShowAlert(false);
+                        },
+                      },
+                      {
+                        text: 'OK',
+                        role: 'confirm',
+                        handler: () => {
+                            deleteSong(song);
+                        },
+                      },]}
+                />
             </IonContent>
         </IonPage>
     );

@@ -12,7 +12,7 @@ interface PlaylistsProps extends RouteComponentProps {
 }
 
 const Playlists: React.FC<PlaylistsProps> = ({history, location, playlists}) => {
-  const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
+  const [loggedIn] = useLocalStorage('loggedIn', false);
 
   useEffect(() => {
     if(location.search) {

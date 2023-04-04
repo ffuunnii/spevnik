@@ -9,7 +9,7 @@ interface SongsProps extends RouteComponentProps {
 }
 
 const Songs: React.FC<SongsProps> = ({categories}) => {
-  const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
+  const [loggedIn] = useLocalStorage('loggedIn', false);
 
   return (
     <IonPage>

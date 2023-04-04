@@ -24,7 +24,7 @@ const Login: React.FC<LoginProps> = ({setUserData}) => {
   const [password, setPassword] = useState<string>("");
   const [iserror, setIserror] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
-  const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
+  const [, setLoggedIn] = useLocalStorage('loggedIn', false);
 
   const handleLogin = () => {
     if (!email) {
