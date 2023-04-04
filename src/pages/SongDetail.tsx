@@ -285,7 +285,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                             );
                         })}
                     </div>
-                    {recordings && recordings.length !== 0 && recordings.map((r: any) => {
+                    {song && recordings && recordings.length !== 0 && recordings.filter((r: { song_id: any; }) => r.song_id === song?.id).map((r: any) => {
                         return (
                             <div key={r.id}>
                                 <pre style={{textAlign: "center"}}>{r.name}</pre>

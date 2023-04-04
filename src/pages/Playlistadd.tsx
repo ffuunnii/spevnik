@@ -12,7 +12,7 @@ interface PlaylistaddProps extends RouteComponentProps {
 const Playlistadd: React.FC<PlaylistaddProps> = ({location, history}) => {
     const [name, setName] = useState<string>("");
     const [date, setDate] = useState<any>();
-    const [songs_id, setSongs_id] = useState<Array<number>>();
+    const [songs_id, setSongs_id] = useState<Array<number>>([]);
 
     useEffect(() => {
         if(location.search) {
