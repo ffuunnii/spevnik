@@ -268,7 +268,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                 onTouchEnd={handleOnTouchEnd}>
                 <div className="xc" style={{borderLeft: song && `5px solid ${getCategoryColor(song.category_id)}`}}>
                     <div className="sb-song">
-                        {song && song.content.map((line: { chords: { chord: string, pos: number }[]; text: string }, i: React.Key) => {
+                        {song?.content.map((line: { chords: { chord: string, pos: number }[]; text: string }, i: React.Key) => {
                             return (
                                 <div key={i} className="line">
                                     {line.chords.length !== 0 && <div>{` `}</div>}
@@ -290,7 +290,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                             </div>
                         );
                     })}
-                    {song && <IonButton style={{margin: `20px`}} id="open-modal-recording" onClick={() => {}}>Pridať nahrávku</IonButton>}
+                    <IonButton style={{margin: `20px`}} id="open-modal-recording">Pridať nahrávku</IonButton>
                     <IonToast isOpen={showToastRecording} onDidDismiss={() => setShowToastRecording(false)} message={toastRecordingMessage} duration={1500} />
                     <IonModal ref={modalRecording} trigger="open-modal-recording" onWillDismiss={(ev) => onWillDismissRecording(ev)}>
                         <IonHeader>
