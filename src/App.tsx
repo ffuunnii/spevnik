@@ -11,7 +11,7 @@ import {
   setupIonicReact,
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import { listOutline, musicalNotesOutline, logInOutline, searchOutline} from 'ionicons/icons';
+import { listOutline, musicalNotesOutline, logInOutline, searchOutline, logOutOutline} from 'ionicons/icons';
 import Songs from './pages/Songs';
 import Playlists from './pages/Playlists';
 import Login from './pages/Login';
@@ -42,6 +42,7 @@ import Category from './pages/Category';
 import PlaylistDetail from './pages/PlaylistDetail';
 import Search from './pages/Search';
 import { useLocalStorage } from 'usehooks-ts';
+import Logout from './pages/Logout';
 
 
 setupIonicReact();
@@ -53,7 +54,7 @@ const App: React.FC = () => {
   const [playlists, setPlaylists] = useState<Array<any>>();
   const [recordings, setRecordings] = useState<Array<any>>();
   const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
-  const [focusMode, setFocusMode] = useLocalStorage('focusMode', false);
+  const [focusMode] = useLocalStorage('focusMode', false);
 
   useEffect(() => {
     if (userData) console.log(userData);
@@ -115,6 +116,9 @@ const App: React.FC = () => {
             <Route exact path="/login">
               <Login setUserData={setUserData}/>
             </Route>
+            <Route exact path="/logout">
+              <Logout />
+            </Route>
             <Route exact path="/">
               <Redirect to="/songs" />
             </Route>
@@ -150,6 +154,10 @@ const App: React.FC = () => {
             {!loggedIn && <IonTabButton tab="login" href="/login">
               <IonIcon icon={logInOutline} />
               <IonLabel>Admin</IonLabel>
+            </IonTabButton>}
+            {loggedIn && <IonTabButton tab="logout" href="/logout">
+              <IonIcon icon={logOutOutline} />
+              <IonLabel>Odhlásiť</IonLabel>
             </IonTabButton>}
           </IonTabBar>
         </IonTabs>

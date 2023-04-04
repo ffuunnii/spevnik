@@ -26,7 +26,9 @@ const PlaylistDetail: React.FC<PlaylistDetailProps> = ({match, categories, songs
         let params : any = match.params;
         if (params.id && playlist === null && songs && songs?.length !== 0 && playlists && playlists?.length !== 0) {
             const newPlaylist = playlists.find((p: { id: number; }) => p.id === Number(params.id));
-            setPlaylistSongs(songs.filter((s: { id: number; }) => newPlaylist.song_ids.indexOf(s.id) !== -1));
+            const playlistSongs = songs.filter((s: { id: number; }) => newPlaylist.song_ids.indexOf(s.id) !== -1);
+            const playlistSongsSorted = playlistSongs.sort((a: any, b: any) => newPlaylist.song_ids.indexOf(a.id) - newPlaylist.song_ids.indexOf(b.id));
+            setPlaylistSongs(playlistSongsSorted);
             console.log(newPlaylist);
             setPlaylist(newPlaylist);
         }
