@@ -292,8 +292,8 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                                 <audio controls>
                                     <source src={r.pathtofile} type={getAudioType(r.pathtofile)}></source>
                                 </audio>
-                                <IonIcon icon={trashOutline} style={{cursor: "pointer", fontSize: "20px", height: "54px", verticalAlign: "top", marginLeft: "10px"}}
-                                    onClick={() => {deleteRecording(r)}}></IonIcon>
+                                {loggedIn && <IonIcon icon={trashOutline} style={{cursor: "pointer", fontSize: "20px", height: "54px", verticalAlign: "top", marginLeft: "10px"}}
+                                    onClick={() => {deleteRecording(r)}}></IonIcon>}
                             </div>
                         );
                     })}
