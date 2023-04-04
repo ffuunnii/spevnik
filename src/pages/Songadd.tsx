@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonItem, IonList, IonSelect, IonSelectOption, IonButton } from '@ionic/react';
 import { RouteComponentProps, withRouter } from 'react-router';
+import API from '../api';
 
 const chordMapping: { [key: string]: string; } = {
     "Bm": "Hm",
@@ -13,11 +14,31 @@ interface SongaddProps extends RouteComponentProps {
     categories?: any;
 }
 
-const Songadd: React.FC<SongaddProps> = ({match, categories}) => {
+const Songadd: React.FC<SongaddProps> = ({history, location, categories}) => {
 
-    const [category, setCategory] = useState<any>(null);
-    const [jsonSong, setJsonSong] = useState<string>("");
-    
+    const [song, setSong] = useState<any>(null);
+    const [selectedCategory, setSelectedCategory] = useState<any>(null);
+
+    useEffect(() => {
+        if(categories && categories.length !== 0) {
+            if(location.search) {
+                const search = location.search;
+                const params = new URLSearchParams(search);
+                const song_id : Array<number> = [Number(params.get('usid'))];
+                const song_name : string | null = params.get('usname');
+                const song_category : number | null = Number(params.get('uscategoryid'));
+                if (selectedCategory === null) setSelectedCategory(song_category);
+                setSong({
+                    ...song,
+                    id: song_id,
+                    name: song_name,
+                    category_id: song_category
+                });
+            } else {
+                if (selectedCategory === null) setSelectedCategory(1);
+            }    
+        }
+    }, [location, categories, selectedCategory]);
 
     const showFile = async (e: any) => {
         e.preventDefault();
@@ -27,7 +48,7 @@ const Songadd: React.FC<SongaddProps> = ({match, categories}) => {
             const text = (e.target.result);
             const lines = text.split('\n');
             const songTitle = getElemValue(lines.find((l: string | string[]) => l.includes(`<span class='title_Chordastic'>`))).replace(/(\r\n|\n|\r)/gm, "");
-            let jsonString = `{ "name": "${songTitle}", "content": [`;
+            let contentString = `[`;
             const firstLineIndex = lines.indexOf(lines.find((l: string | string[]) => l.includes(`<span class='note_chordastic'>`)));
             const lastLineIndex = lines.indexOf(lines.find((l: string | string[]) => l.includes(`Created by Chordastic Software`)));
             let chordLine = false;
@@ -47,12 +68,16 @@ const Songadd: React.FC<SongaddProps> = ({match, categories}) => {
                         }
                         chordLine = false;
                     }
-                    jsonString += newPart;
+                    contentString += newPart;
                 }
             }
-            jsonString = jsonString.replace(/,\s*$/, "");
-            jsonString += `]}`;
-            setJsonSong(jsonString);
+            contentString = contentString.replace(/,\s*$/, "");
+            contentString += `]`;
+            setSong({
+                ...song,
+                name: songTitle,
+                content: JSON.parse(contentString)
+            });
         };
     }
 
@@ -116,67 +141,43 @@ const Songadd: React.FC<SongaddProps> = ({match, categories}) => {
         if (!text.trim()) return ``;
         else return `${text.replace(/\"/g, '\\"')}`;
     }
-/*        
-    let jsonString = `[`;
-    let id = 1;
-    for (const d of dirs) {
-        if (fs.lstatSync(d).isDirectory()) {
-            const files = fs.readdirSync(d);
-            for (const f of files) {
-                const filenameReading = `${d}/${f}`;
-                const extension = path.extname(filenameReading);
-                if (extension === '.html') {
-                    console.log(`${id}:${filenameReading}`);
-                    const data = fs.readFileSync(filenameReading, 'utf8');
-                    const lines = data.split('\n');
-                    const songTitle = getElemValue(lines.find(l => l.includes(`<span class='title_Chordastic'>`))).replace(/(\r\n|\n|\r)/gm, "");
-                    const songCategory = d.replace(/(\r\n|\n|\r)/gm, "");
-                    jsonString += `{ "id": ${id}, "category_id": ${getCategoryIdFromName(songCategory)}, "name": "${songTitle}", "content": [`;
-                    const firstLineIndex = lines.indexOf(lines.find(l => l.includes(`<span class='note_chordastic'>`)));
-                    const lastLineIndex = lines.indexOf(lines.find(l => l.includes(`Created by Chordastic Software`)));
-                    let chordLine = false;
-                    for (const i in lines) {
-                        if (i >= firstLineIndex && i < lastLineIndex) {
-                            let line = lines[i].replace(/(\r\n|\n|\r)/gm, "");
 
-                            let newPart = '';
-                            if (line.includes(`<span class='note_chordastic'>`)) {
-                                newPart = `{ "chords": ${parseChords(line)}, `;
-                                chordLine = true;
-                            } else {
-                                if (chordLine) {
-                                    newPart = ` "text": "${escapeText(line)}"},`;
-                                } else {
-                                    newPart = `{ "chords": [], "text": "${escapeText(line)}"},`;
-                                }
-                                chordLine = false;
-                            }
-                            jsonString += newPart;
-                        }
-                    }
-                    jsonString = jsonString.replace(/,\s*$/, "");
-                    jsonString += `]}, `;
-                    id++;
-                }
+    const addSong = () => {
+        if (song.category_id) {
+            if (song.id) {
+                API.post("/update/song", song)
+                .then((res: any) => {
+                   if (res.status === 200) history.push(`/songs/${song.id}`);
+                })
+                .catch((error: any)=>{
+                  
+                })
+            } else {
+                API.post("/add/song", song)
+                .then((res: any) => {
+                   if (res.status === 200) history.push(`/categories/${song.category_id}`);
+                })
+                .catch((error: any)=>{
+                  
+                })
             }
         }
     }
-    jsonString = jsonString.replace(/,\s*$/, "");
-    jsonString += `]`;
-*/
+
     return (
         <IonPage>
             <IonHeader>
                 <IonToolbar>
-                    <IonTitle>Pridať pieseň</IonTitle>
+                    <IonTitle>{`${song?.id ? 'Upraviť pieseň "' + song?.name + '"' : 'Pridať pieseň'}`}</IonTitle>
                 </IonToolbar>
             </IonHeader>
             <IonContent fullscreen>
                 <IonList>
                     <IonItem>
                         <IonSelect placeholder="Vyberte kategóriu"
-                            onIonChange={(e) => setCategory(e.detail.value)} 
-                            onIonCancel={() => console.log('ionCancel fired')}>
+                            value={selectedCategory}
+                            onChange={(e) => {console.log(e)}}
+                            onIonChange={(e) => {setSong({ ...song, category_id: e.detail.value }); setSelectedCategory(e.detail.value)}}>
                         {categories && categories.map((category: { color: any; id: any; name: any; }, i: React.Key | null | undefined) => {
                             return (
                                 <IonSelectOption value={category.id} key={category.id}>{category.name}</IonSelectOption>
@@ -186,7 +187,7 @@ const Songadd: React.FC<SongaddProps> = ({match, categories}) => {
                     </IonItem>
                 </IonList>
                 <input type="file" onChange={(e) => showFile(e)} />
-                <IonButton onClick={() => { let objSong = JSON.parse(jsonSong); objSong.category_id = category; console.log(objSong); }}>Pridať pieseň</IonButton>
+                <IonButton onClick={() => { addSong() }}>{`${song?.id ? 'Upraviť pieseň' : 'Pridať pieseň'}`}</IonButton>
             </IonContent>
             
         </IonPage>

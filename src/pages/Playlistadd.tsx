@@ -32,7 +32,9 @@ const Playlistadd: React.FC<PlaylistaddProps> = ({location, history}) => {
                 songs_id
               })
             .then((res: any) => {
-               if (res.status === 200) history.push("/playlists");
+                if (res.status === 200) {
+                    history.push("/playlists?refresh=true");
+                }
             })
             .catch((error: any)=>{
               

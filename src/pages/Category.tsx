@@ -3,25 +3,19 @@ import { add  } from 'ionicons/icons';
 import React, { useEffect, useState } from 'react';
 import { RouteComponentProps, withRouter } from 'react-router';
 import './Category.css';
-import importedSongs from '../songs.json';
 import { useLocalStorage } from 'usehooks-ts';
 
 interface CategoryProps extends RouteComponentProps {
     categories?: any;
+    songs?: any;
 }
 
-const Category: React.FC<CategoryProps> = ({match, categories}) => {
-    const [songs, setSongs] = useState<any>(null);
+const Category: React.FC<CategoryProps> = ({match, songs, categories}) => {
     const [category, setCategory] = useState<any>(null);
     const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
 
     useEffect(() => {
         let params : any = match.params;
-        if (params.id && songs === null) {
-            const newSongs = importedSongs.filter((s: { category_id: number; }) => s.category_id === Number(params.id));
-            console.log(newSongs);
-            setSongs(newSongs);
-        }
         if (params.id && category === null && categories) {
             setCategory(categories.find((c: { id: number; }) => c.id === Number(params.id)));
         }
@@ -35,7 +29,7 @@ const Category: React.FC<CategoryProps> = ({match, categories}) => {
                 </IonToolbar>
             </IonHeader>
             <IonContent fullscreen>
-                {songs && songs.map((song: { id: any; category_id: any; name: boolean | null | undefined; }, i: React.Key) => {
+                {category && songs && songs.sort((a: { name: number; },b: { name: number; }) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0)).filter((s: any) => (s.category_id === category.id)).map((song: { id: any; category_id: any; name: boolean | null | undefined; }, i: React.Key) => {
                     return (
                         <IonItemSliding key={i}>
                             <IonItem button={true} href={`/songs/${song.id}`} style={{borderLeft: category && `10px solid ${category.color}`}}>

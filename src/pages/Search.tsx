@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { IonContent, IonIcon, IonPage, IonList, IonItem, IonLabel, IonItemOptions, IonItemOption, IonItemSliding, IonFab, IonFabList, IonFabButton, IonHeader, IonToolbar, IonSearchbar, InputCustomEvent, SearchbarChangeEventDetail } from '@ionic/react';
 import { add, eyeOutline, logoGithub, logoJavascript, logoAngular } from 'ionicons/icons';
-import importedSongs from '../songs.json';
 import { RouteComponentProps, withRouter } from 'react-router';
 import { useLocalStorage } from 'usehooks-ts';
 
@@ -9,16 +8,12 @@ import './Songs.css';
 // import songs from '../songs.json';
 interface SongsProps extends RouteComponentProps {
   categories?: Array<any>;
+  songs?: Array<any>;
 }
 
-const Search: React.FC<SongsProps> = ({match, categories}) => {
+const Search: React.FC<SongsProps> = ({songs, categories}) => {
   const [searchText, setSearchText] = useState('');
-  const [songs, setSongs] = useState<any>(null);
   const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
-
-  useEffect(() => {
-    setSongs(importedSongs);
-  }, []);
 
   const getCategoryColor = (categoryId: any) => {
     return categories && categories.find(c => c.id === categoryId).color;
@@ -53,7 +48,7 @@ const Search: React.FC<SongsProps> = ({match, categories}) => {
     </IonFab>}
       <IonContent fullscreen>
         {<IonList>
-          {songs && songs.filter((s: { name: string; content: any[]; }) => ((s.name.toLocaleLowerCase().indexOf(searchText.toLocaleLowerCase()) > -1) || (s && s.content && s.content.find(t => t.text.toLocaleLowerCase().indexOf(searchText.toLocaleLowerCase()) > -1)) )).map((song: { id: any; category_id: any; name: boolean | React.ReactChild | React.ReactFragment | React.ReactPortal | null | undefined; }, i: React.Key | null | undefined) => {
+          {songs && songs.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0)).filter((s: { name: string; content: any[]; }) => ((s.name.toLocaleLowerCase().indexOf(searchText.toLocaleLowerCase()) > -1) || (s && s.content && s.content.find(t => t.text.toLocaleLowerCase().indexOf(searchText.toLocaleLowerCase()) > -1)) )).map((song: { id: any; category_id: any; name: boolean | React.ReactChild | React.ReactFragment | React.ReactPortal | null | undefined; }, i: React.Key | null | undefined) => {
                 return (
                   <IonItemSliding key={i}>
                     <IonItem button={true} href={`/songs/${song.id}`} style={{borderLeft: `10px solid ${getCategoryColor(song.category_id)}`}}>

@@ -49,6 +49,9 @@ setupIonicReact();
 const App: React.FC = () => {
   const [userData, setUserData] = useState<any>();
   const [categories, setCategories] = useState<Array<any>>();
+  const [songs, setSongs] = useState<Array<any>>();
+  const [playlists, setPlaylists] = useState<Array<any>>();
+  const [recordings, setRecordings] = useState<Array<any>>();
   const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
   const [focusMode, setFocusMode] = useLocalStorage('focusMode', false);
 
@@ -57,7 +60,7 @@ const App: React.FC = () => {
   }, [userData]);
 
   useEffect(() => {
-    API.get("/categories")
+    API.get("/get?tablename=categories")
       .then((res: { status: number; data: Array<any> }) => {
           if (res.status === 200) {
             setCategories(res.data);
@@ -66,6 +69,33 @@ const App: React.FC = () => {
         .catch((error: any)=>{
           
         })
+    API.get("/get?tablename=songs")
+      .then((res: { status: number; data: Array<any> }) => {
+          if (res.status === 200) {
+            setSongs(res.data);
+          }
+      })
+      .catch((error: any)=>{
+        
+      })
+    API.get("/get?tablename=playlists")
+      .then((res: { status: number; data: Array<any> }) => {
+          if (res.status === 200) {
+            setPlaylists(res.data);
+          }
+      })
+      .catch((error: any)=>{
+        
+      })
+    API.get("/get?tablename=recordings")
+      .then((res: { status: number; data: Array<any> }) => {
+          if (res.status === 200) {
+            setRecordings(res.data);
+          }
+      })
+      .catch((error: any)=>{
+        
+      })
   }, []);
 
   return (
@@ -77,10 +107,10 @@ const App: React.FC = () => {
               <Songs categories={categories} />
             </Route>
             <Route exact path="/playlists">
-              <Playlists />
+              <Playlists playlists={playlists} />
             </Route>
             <Route exact path="/search">
-              <Search categories={categories} />
+              <Search categories={categories} songs={songs} />
             </Route>
             <Route exact path="/login">
               <Login setUserData={setUserData}/>
@@ -95,13 +125,13 @@ const App: React.FC = () => {
               <Playlistadd />
             </Route>
             <Route path="/songs/:id">
-              <SongDetail categories={categories} />
+              <SongDetail categories={categories} songs={songs} playlists={playlists} recordings={recordings} />
             </Route>
             <Route path="/categories/:id">
-              <Category categories={categories} />
+              <Category categories={categories} songs={songs} />
             </Route>
             <Route path="/playlist/:id">
-              <PlaylistDetail categories={categories} />
+              <PlaylistDetail categories={categories} songs={songs} playlists={playlists} />
             </Route>
           </IonRouterOutlet>
           <IonTabBar slot="bottom" style={{display: `${focusMode ? "none": "flex"}`}}>

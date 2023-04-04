@@ -1,27 +1,53 @@
 import { IonCardSubtitle, IonLoading, IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonCardTitle, IonCard, IonCardHeader, IonFab, IonIcon, IonFabButton } from '@ionic/react';
 import './Playlists.css';
 import API from '../api';
-import { add } from 'ionicons/icons';
-import React, { useEffect, useState } from 'react';
+import { add, trashOutline } from 'ionicons/icons';
+import { RouteComponentProps, withRouter } from 'react-router';
+import React, { useEffect } from 'react';
 import { useLocalStorage } from 'usehooks-ts';
 import { DateTime } from 'luxon';
 
-const Playlists: React.FC = () => {
-  const [playlists, setPlaylists] = useState<Array<any>>();
+interface PlaylistsProps extends RouteComponentProps {
+  playlists?: any;
+}
+
+const Playlists: React.FC<PlaylistsProps> = ({history, location, playlists}) => {
   const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
 
   useEffect(() => {
-    API.get("/playlists")
-      .then((res: { status: number; data: Array<any>; }) => {
-          if (res.status === 200) {
-            setPlaylists(res.data);
-            console.log(res.data);
-          }
-        })
-        .catch((error: any)=>{
-          
-        })
-  }, []);
+    if(location.search) {
+        const search = location.search;
+        const params = new URLSearchParams(search);
+        const refresh : Boolean | null = Boolean(params.get('refresh'));
+        if (refresh) {
+          setTimeout(() => {
+            history.push({
+              pathname: '/playlists',
+              search: ''
+            });
+            window.location.reload();
+          }, 1000);
+        }
+        
+    }
+  }, [location, history]);
+
+  const deletePlaylist = (e: React.MouseEvent<HTMLIonIconElement, MouseEvent>, p: {id: number, name: string, date: string, user_id: number, songs_id: Array<any>}) => {
+    e.stopPropagation();
+    API.post("/delete/playlist", p)
+    .then((res: any) => {
+        if (res.status === 200) {
+          window.location.reload();
+        }
+    })
+    .catch((error: any)=>{
+      
+    })
+  }
+
+  const showPlaylist = (id: number) => {
+    history.push(`/playlist/${id}`);
+  }
 
   return (
     <IonPage>
@@ -38,12 +64,14 @@ const Playlists: React.FC = () => {
           message={'Chvíľku strpenia...'}
         />
 
-        {playlists && playlists.map((playlist, i) => {
+        {playlists && playlists.map((playlist: { id: number; name: string; date: string; user_id: number; songs_id: any[]; }, i: React.Key | null | undefined) => {
               return (
-                <IonCard key={i} button={true} href={`/playlist/${playlist.id}`}>
+                <IonCard key={i} button={true} onClick={() => {showPlaylist(playlist.id)}}>
                   <IonCardHeader>
                     <IonCardTitle>{playlist.name}</IonCardTitle>
                     <IonCardSubtitle>{DateTime.fromISO(playlist.date, {zone: 'utc'}).toFormat('d. M. yyyy - HH:mm')}</IonCardSubtitle>
+                    <IonIcon icon={trashOutline} style={{position: "absolute", cursor: "pointer", fontSize: "25px", top: "25px", right: "15px"}}
+                                    onClick={(e) => {deletePlaylist(e, playlist)}}></IonIcon>
                   </IonCardHeader>
                 </IonCard>
               );
@@ -58,4 +86,4 @@ const Playlists: React.FC = () => {
   );
 };
 
-export default Playlists;
+export default withRouter(Playlists);

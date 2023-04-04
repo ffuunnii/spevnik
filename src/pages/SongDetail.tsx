@@ -1,18 +1,19 @@
 import { IonContent, IonPage, IonFab, IonFabButton,  IonToast, IonIcon, IonLabel, IonButtons, IonInput, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle, IonProgressBar, InputChangeEventDetail } from '@ionic/react';
 import { OverlayEventDetail } from '@ionic/core/components';
-import { addOutline, musicalNote } from 'ionicons/icons';
+import { addOutline, musicalNote, pencil, trash, trashOutline } from 'ionicons/icons';
 import React, { useEffect, useState, useRef } from 'react';
 import { RouteComponentProps, withRouter } from 'react-router';
 import './SongDetail.css';
-import songs from '../songs.json';
 import API from '../api';
 import { format, parseISO } from 'date-fns';
 import { useLocalStorage } from 'usehooks-ts';
-import axios from 'axios';
 import { useUploadForm } from '../components/hook';
 
 interface SongDetailProps extends RouteComponentProps {
     categories?: any;
+    songs?: any;
+    playlists?: any;
+    recordings?: any;
 }
 
 interface RecordingData {
@@ -21,13 +22,11 @@ interface RecordingData {
     song_ID?: number;
 }
 
-const SongDetail: React.FC<SongDetailProps> = ({match, history, categories}) => {
+const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, songs, playlists, recordings}) => {
     const [song, setSong] = useState<any>(null);
-    const [recordings, setRecordings] = useState<Array<any>>([]);
     const [action, setAction] = useState<string>("");
     const [toastRecordingMessage, setToastRecordingMessage] = useState<string>("");
     const [chordView, setChordView] = useState('block');
-    const [playlists, setPlaylists] = useState<any>(null);
     const [uploading, setUploading] = useState(false);
     const modal = useRef<HTMLIonModalElement>(null);
     const modalRecording = useRef<HTMLIonModalElement>(null);
@@ -54,36 +53,15 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories}) => 
 
     useEffect(() => {
         if (isSuccess) {
-            API.get("/recordings")
-            .then((res: { status: number; data: Array<any> }) => {
-                if (res.status === 200) {
-                    setRecordings(res.data.filter(r => r.song_id === song.id));
-                    setToastRecordingMessage("Nahrávka bola úspešne pridaná k pesničke");
-                    setShowToastRecording(true);
-                }
-              })
-              .catch((error: any)=>{
-                
-              })
+            setToastRecordingMessage("Nahrávka bola úspešne pridaná k pesničke");
+            setShowToastRecording(true);
         }
     }, [isSuccess]);
 
     useEffect(() => {
-        API.get("/recordings")
-          .then((res: { status: number; data: Array<any> }) => {
-              if (res.status === 200) {
-                setRecordings(res.data.filter(r => r.song_id === song.id));
-              }
-            })
-            .catch((error: any)=>{
-              
-            })
-    });
-
-    useEffect(() => {
         let params : any = match.params;
-        if (params.id && song === null) {
-            let newSong = songs.find(s => s.id === Number(params.id));
+        if (params.id && song === null && songs && songs?.length !== 0) {
+            let newSong = songs.find((s: { id: number; }) => s.id === Number(params.id));
             let newTruncatedContent : any[] = [];
             if (newSong) {
                 let finalIndent : number = 0;
@@ -124,8 +102,10 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories}) => 
                 setSong(newSong);
                 document.title = newSong.name;
             }
+     
+            
         }
-    }, [song, match]);
+    }, [song, match, songs]);
 
     const displayChords = (chords: { chord: string, pos: number }[]) : string => {
         if (chords.length === 0) return ` `;
@@ -140,18 +120,6 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories}) => 
 
     const getCategoryColor = (categoryId: any) => {
         return categories && categories.find((c: { id: any; }) => c.id === categoryId).color;
-    }
-
-    const openPlaylistModal = () => {
-        API.get("/playlists")
-            .then((res: { status: number; data: Array<any>; }) => {
-                if (res.status === 200) {
-                    setPlaylists(res.data);
-                }
-                })
-                .catch((error: any)=>{
-                
-                })
     }
 
     const addSongToPlaylist = (playlist: { id: number; name: string; date: string; song_ids: Array<any>; user_id: number}) => {
@@ -233,6 +201,28 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories}) => 
         }
     }
 
+    const deleteRecording = (r: {id: number, name: string, pathtofile: string, song_id: number, user_id: number}) => {
+        API.post("/delete/recording", r)
+        .then((res: any) => {
+            if (res.status === 200) {}
+        })
+        .catch((error: any)=>{
+          
+        })
+    }
+
+    const deleteSong = (s: {id: number, name: string, category_id: number, content: Array<any>}) => {
+        API.post("/delete/song", s)
+        .then((res: any) => {
+            if (res.status === 200) {
+                history.push('/songs');
+            }
+        })
+        .catch((error: any)=>{
+          
+        })
+    }
+
     function onWillDismissRecording(ev: CustomEvent<OverlayEventDetail>) {
         if (ev.detail.role === 'confirm') {
             return;
@@ -292,17 +282,19 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories}) => 
                             );
                         })}
                     </div>
-                    {recordings.length !== 0 && recordings.map((r: any) => {
+                    {recordings && recordings.length !== 0 && recordings.map((r: any) => {
                         return (
                             <div key={r.id}>
-                                <pre>{r.name}</pre>
+                                <pre style={{textAlign: "center"}}>{r.name}</pre>
                                 <audio controls>
                                     <source src={r.pathtofile} type="audio/mpeg"></source>
                                 </audio>
+                                <IonIcon icon={trashOutline} style={{cursor: "pointer", fontSize: "20px", height: "54px", verticalAlign: "top", marginLeft: "10px"}}
+                                    onClick={() => {deleteRecording(r)}}></IonIcon>
                             </div>
                         );
                     })}
-                    <IonButton style={{margin: `20px`}} id="open-modal-recording" onClick={() => {}}>Pridať nahrávku</IonButton>
+                    {song && <IonButton style={{margin: `20px`}} id="open-modal-recording" onClick={() => {}}>Pridať nahrávku</IonButton>}
                     <IonToast isOpen={showToastRecording} onDidDismiss={() => setShowToastRecording(false)} message={toastRecordingMessage} duration={1500} />
                     <IonModal ref={modalRecording} trigger="open-modal-recording" onWillDismiss={(ev) => onWillDismissRecording(ev)}>
                         <IonHeader>
@@ -321,7 +313,6 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories}) => 
                             <IonInput value={recordingName} placeholder="Názov, napríklad hlas 1" onIonChange={(event: any) => {handleRecordingNameChange(event)}}></IonInput>
                             <div><label>Vybrať súbor:</label></div>
                             <input type="file" onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleRecordingFileChange(event)} accept=".m4a,.mp3" />
-                            {/* https://dev.to/jbrocher/react-tips-tricks-uploading-a-file-with-a-progress-bar-3m5p */}
                             {uploading && <IonProgressBar value={progress}></IonProgressBar>}
                         </IonContent>
                     </IonModal>
@@ -352,18 +343,23 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories}) => 
                     </IonContent>
                 </IonModal>
                 <IonToast isOpen={showToastPlaylist} onDidDismiss={() => setShowToastPlaylist(false)} message="Pesnička bola pridaná do playlistu" duration={1500} />
-                {!focusMode && <IonFab slot="fixed" vertical="bottom" horizontal="end">
+                {!focusMode && song && <IonFab slot="fixed" vertical="bottom" horizontal="end">
                     <IonFabButton onClick={() => {chordView === 'block' ? setChordView('none') : setChordView('block')}}>
                         <IonIcon icon={musicalNote} />
                     </IonFabButton>
                 </IonFab>}
-                {/*<IonFab slot="fixed" vertical="top" horizontal="start">
-                    <IonFabButton id="open-modal-recording">
-                        <IonIcon icon={micOutline} />
+                {!focusMode && loggedIn && song && <IonFab slot="fixed" vertical="bottom" horizontal="start">
+                    <IonFabButton color="danger" onClick={() => {deleteSong(song)}}>
+                        <IonIcon icon={trash} />
                     </IonFabButton>
-                </IonFab>*/}
+                </IonFab>}
+                {!focusMode && loggedIn && song && <IonFab slot="fixed" vertical="top" horizontal="start">
+                    <IonFabButton color="warning" href={`/songadd?usid=${song.id}&usname=${song.name}&uscategoryid=${song.category_id}`}>
+                        <IonIcon icon={pencil} />
+                    </IonFabButton>
+                </IonFab>}
                 {!focusMode && loggedIn && <IonFab slot="fixed" vertical="top" horizontal="end">
-                    <IonFabButton id="open-modal" onClick={openPlaylistModal} color="success">
+                    <IonFabButton id="open-modal" color="success">
                         <IonIcon icon={addOutline} />
                     </IonFabButton>
                 </IonFab>}
