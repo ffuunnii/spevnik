@@ -236,16 +236,16 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
 
     function handleOnMouseDown() {
         startPressTimer();
-      }
+    }
       
-      function handleOnTouchStart() {
+    function handleOnTouchStart() {
         startPressTimer();
-      }
+    }
     
     function handleOnMouseUp() {
       clearTimeout(timerRef.current);
     }
-    
+
     
     function handleOnTouchEnd() {
       clearTimeout(timerRef.current);
@@ -256,7 +256,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
         timerRef.current = setTimeout(() => {
             isLongPress.current = true;
             setFocusMode((prevValue: boolean) => !prevValue);
-        }, 500)
+        }, 1000)
     }
 
     const getAudioType = (filename: string) : string => {

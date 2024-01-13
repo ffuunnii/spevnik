@@ -117,13 +117,14 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories}) => {
         let parsedStr = chordStr;
         let indexOfChordStart = parsedStr.indexOf(`<span class='note_chordastic'>`);
         let indexOfChordEnd = parsedStr.indexOf(`</span>`);
-        let htmlToReplace = parsedStr.substring(indexOfChordStart, indexOfChordEnd + 7);
+        const endSpanLength = 7;
+        let htmlToReplace = parsedStr.substring(indexOfChordStart, indexOfChordEnd + endSpanLength);
 
         do {
             parsedStr = parsedStr.replace(htmlToReplace, getElemValue(htmlToReplace));
             indexOfChordStart = parsedStr.indexOf(`<span class='note_chordastic'>`);
             indexOfChordEnd = parsedStr.indexOf(`</span>`);
-            htmlToReplace = parsedStr.substring(indexOfChordStart, indexOfChordEnd + 7);
+            htmlToReplace = parsedStr.substring(indexOfChordStart, indexOfChordEnd + endSpanLength);
         } while (indexOfChordStart !== -1 && indexOfChordEnd !== -1 && htmlToReplace);
 
         const chords = parsedStr.split(/(\s+)/).filter( e => e.trim().length > 0);

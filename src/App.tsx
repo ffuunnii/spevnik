@@ -39,6 +39,7 @@ import '@ionic/react/css/display.css';
 import './theme/variables.css';
 import SongDetail from './pages/SongDetail';
 import Category from './pages/Category';
+import Subcategory from './pages/Subcategory';
 import PlaylistDetail from './pages/PlaylistDetail';
 import Search from './pages/Search';
 import { useLocalStorage } from 'usehooks-ts';
@@ -50,6 +51,7 @@ setupIonicReact();
 const App: React.FC = () => {
   const [userData, setUserData] = useState<any>();
   const [categories, setCategories] = useState<Array<any>>();
+  const [subcategories, setSubcategories] = useState<Array<any>>();
   const [songs, setSongs] = useState<Array<any>>();
   const [playlists, setPlaylists] = useState<Array<any>>();
   const [recordings, setRecordings] = useState<Array<any>>();
@@ -64,7 +66,16 @@ const App: React.FC = () => {
     API.get("/get?tablename=categories")
       .then((res: { status: number; data: Array<any> }) => {
           if (res.status === 200) {
-            setCategories(res.data);
+            setCategories(res.data.sort((a, b) => a.id - b.id));
+          }
+        })
+        .catch((error: any)=>{
+          
+        })
+    API.get("/get?tablename=subcategories")
+      .then((res: { status: number; data: Array<any> }) => {
+          if (res.status === 200) {
+            setSubcategories(res.data.sort((a, b) => a.view_order - b.view_order));
           }
         })
         .catch((error: any)=>{
@@ -132,7 +143,10 @@ const App: React.FC = () => {
               <SongDetail categories={categories} songs={songs} playlists={playlists} recordings={recordings} />
             </Route>
             <Route path="/categories/:id">
-              <Category categories={categories} songs={songs} />
+              <Category categories={categories} subcategories={subcategories} songs={songs} />
+            </Route>
+            <Route path="/subcategories/:id">
+              <Subcategory categories={subcategories} songs={songs} />
             </Route>
             <Route path="/playlist/:id">
               <PlaylistDetail categories={categories} songs={songs} playlists={playlists} />
