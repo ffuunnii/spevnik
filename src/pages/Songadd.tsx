@@ -145,7 +145,6 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
             jsonChords += `{"chord": "${replaceChords(ch)}", "pos": ${p}},`;
         });
         jsonChords = jsonChords.replace(/,\s*$/, "");
-        console.log(jsonChords);
         return `${jsonChords}]`;
     }
 
@@ -188,7 +187,6 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
                     <IonItem>
                         <IonSelect placeholder="Vyberte kategóriu"
                             value={selectedCategory}
-                            onChange={(e) => {console.log(e)}}
                             onIonChange={(e) => {setSong({ ...song, category_id: e.detail.value }); setSelectedCategory(e.detail.value)}}>
                         {categories && categories.map((category: { color: any; id: any; name: any; }, i: React.Key | null | undefined) => {
                             return (
@@ -200,7 +198,6 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
                     { subcategoriesFiltered && subcategoriesFiltered.length !== 0 && <IonItem>
                         <IonSelect placeholder="Vyberte podkategóriu"
                             value={selectedSubcategory}
-                            onChange={(e) => {console.log(e)}}
                             onIonChange={(e) => {setSong({ ...song, subcategory_id: e.detail.value }); setSelectedSubcategory(e.detail.value)}}>
                         {subcategoriesFiltered && subcategoriesFiltered.map((subcategory: { color: any; id: any; name: any; }, i: React.Key | null | undefined) => {
                             return (
