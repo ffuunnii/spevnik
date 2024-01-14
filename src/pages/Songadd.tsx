@@ -208,7 +208,7 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
                     </IonItem> }
                 </IonList>
                 <div style={{padding: "10px"}}><input type="file" onChange={(e) => showFile(e)} /></div>
-                <IonButton onClick={() => { /*addSong()*/ }}>{`${song?.id ? 'Upraviť pieseň' : 'Pridať pieseň'}`}</IonButton>
+                <IonButton onClick={() => { addSong() }}>{`${song?.id ? 'Upraviť pieseň' : 'Pridať pieseň'}`}</IonButton>
             </IonContent>
         </IonPage>
     );
