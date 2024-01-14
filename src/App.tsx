@@ -134,7 +134,7 @@ const App: React.FC = () => {
               <Redirect to="/songs" />
             </Route>
             <Route exact path="/songadd">
-              <Songadd categories={categories} />
+              <Songadd categories={categories} subcategories={subcategories} />
             </Route>
             <Route exact path="/playlistadd">
               <Playlistadd />

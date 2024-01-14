@@ -5,19 +5,22 @@ import API from '../api';
 
 const chordMapping: { [key: string]: string; } = {
     "Bm": "Hm",
-    "B": "H",
+    //"B": "H",
     "B♭": "B ",
     "B♭m": "Bm "
 }
 
 interface SongaddProps extends RouteComponentProps {
     categories?: any;
+    subcategories?: any;
 }
 
-const Songadd: React.FC<SongaddProps> = ({history, location, categories}) => {
+const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcategories}) => {
 
     const [song, setSong] = useState<any>(null);
     const [selectedCategory, setSelectedCategory] = useState<any>(null);
+    const [selectedSubcategory, setSelectedSubcategory] = useState<any>(null);
+    const [subcategoriesFiltered, setSubcategoriesFiltered] = useState<Array<any>>();
 
     useEffect(() => {
         if(categories && categories.length !== 0) {
@@ -39,6 +42,12 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories}) => {
             }    
         }
     }, [location, categories, selectedCategory]);
+
+    useEffect(() => {
+        if (subcategories && selectedCategory) {
+            setSubcategoriesFiltered(subcategories.filter((s: any) => (s.category_id === selectedCategory)));
+        }
+    }, [selectedCategory, subcategories]);
 
     const showFile = async (e: any) => {
         e.preventDefault();
@@ -131,10 +140,12 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories}) => {
         let jsonChords = `[`;
         chords.forEach((ch, i) => {
             let prevP = parsedStr.indexOf(chords[i - 1]);
-            let p = parsedStr.indexOf(ch, prevP);
+            let prevChordLength = chords[i - 1] ? chords[i - 1].length : 0;
+            let p = parsedStr.indexOf(ch, prevP + prevChordLength);
             jsonChords += `{"chord": "${replaceChords(ch)}", "pos": ${p}},`;
         });
         jsonChords = jsonChords.replace(/,\s*$/, "");
+        console.log(jsonChords);
         return `${jsonChords}]`;
     }
 
@@ -186,11 +197,22 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories}) => {
                         })}
                         </IonSelect>
                     </IonItem>
+                    { subcategoriesFiltered && subcategoriesFiltered.length !== 0 && <IonItem>
+                        <IonSelect placeholder="Vyberte podkategóriu"
+                            value={selectedSubcategory}
+                            onChange={(e) => {console.log(e)}}
+                            onIonChange={(e) => {setSong({ ...song, subcategory_id: e.detail.value }); setSelectedSubcategory(e.detail.value)}}>
+                        {subcategoriesFiltered && subcategoriesFiltered.map((subcategory: { color: any; id: any; name: any; }, i: React.Key | null | undefined) => {
+                            return (
+                                <IonSelectOption value={subcategory.id} key={subcategory.id}>{subcategory.name}</IonSelectOption>
+                            );
+                        })}
+                        </IonSelect>
+                    </IonItem> }
                 </IonList>
-                <input type="file" onChange={(e) => showFile(e)} />
-                <IonButton onClick={() => { addSong() }}>{`${song?.id ? 'Upraviť pieseň' : 'Pridať pieseň'}`}</IonButton>
+                <div style={{padding: "10px"}}><input type="file" onChange={(e) => showFile(e)} /></div>
+                <IonButton onClick={() => { /*addSong()*/ }}>{`${song?.id ? 'Upraviť pieseň' : 'Pridať pieseň'}`}</IonButton>
             </IonContent>
-            
         </IonPage>
     );
 };
