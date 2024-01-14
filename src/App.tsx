@@ -146,7 +146,7 @@ const App: React.FC = () => {
               <Category categories={categories} subcategories={subcategories} songs={songs} />
             </Route>
             <Route path="/subcategories/:id">
-              <Subcategory categories={subcategories} songs={songs} />
+              <Subcategory subcategories={subcategories} songs={songs} />
             </Route>
             <Route path="/playlist/:id">
               <PlaylistDetail categories={categories} songs={songs} playlists={playlists} />

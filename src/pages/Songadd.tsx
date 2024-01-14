@@ -166,7 +166,10 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
             } else {
                 API.post("/add/song", song)
                 .then((res: any) => {
-                   if (res.status === 200) history.push(`/categories/${song.category_id}`);
+                   if (res.status === 200) {
+                    const url = song.subcategory_id ? `/subcategories/${song.subcategory_id}` : `/categories/${song.category_id}`;
+                    history.push(url);
+                   }
                 })
                 .catch((error: any)=>{
                   
