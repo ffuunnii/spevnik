@@ -58,7 +58,7 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
             const lines = text.split('\n');
             const songTitle = getElemValue(lines.find((l: string | string[]) => l.includes(`<span class='title_Chordastic'>`))).replace(/(\r\n|\n|\r)/gm, "");
             let contentString = `[`;
-            const firstLineIndex = lines.indexOf(lines.find((l: string | string[]) => l.includes(`<span class='note_chordastic'>`)));
+            const firstLineIndex = lines.indexOf(lines.find((l: string | string[]) => l.includes(`<span class='info_Chordastic'>`))) + 3;
             const lastLineIndex = lines.indexOf(lines.find((l: string | string[]) => l.includes(`Created by Chordastic Software`)));
             let chordLine = false;
             for (const i in lines) {
