@@ -52,7 +52,7 @@ const Playlistadd: React.FC<PlaylistaddProps> = ({location, history}) => {
                     </IonItem>
                     <IonItemDivider>Dátum</IonItemDivider>
                     <IonItem>
-                        <IonDatetime locale="sk-SK" value={date} onIonChange={e => setDate(e.detail.value!)}></IonDatetime>
+                        <IonDatetime locale="sk-SK" firstDayOfWeek={1} hourCycle="h23" value={date} onIonChange={e => setDate(e.detail.value!)}></IonDatetime>
                     </IonItem>
                     <IonButton expand="full" onClick={addPlaylist}>Vytvoriť</IonButton>
                 </IonList>

@@ -1,0 +1,15 @@
+.past {
+  opacity: 0.5;
+}
+
+ion-card.today ion-card-header ion-card-title {
+  font-weight: 800;
+}
+
+ion-card.today ion-card-header ion-card-subtitle {
+  font-weight: 800;
+}
+
+ion-card.today {
+  background-color: #EEFCF5; /* Light teal for "today" cards */
+}

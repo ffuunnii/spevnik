@@ -1,9 +1,9 @@
-import { IonCardSubtitle, IonLoading, IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonCardTitle, IonCard, IonCardHeader, IonFab, IonIcon, IonFabButton } from '@ionic/react';
+import { IonCardSubtitle, IonLoading, IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonCardTitle, IonCard, IonCardHeader, IonFab, IonIcon, IonFabButton, IonAlert } from '@ionic/react';
 import './Playlists.css';
 import API from '../api';
 import { add, trashOutline } from 'ionicons/icons';
 import { RouteComponentProps, withRouter } from 'react-router';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocalStorage } from 'usehooks-ts';
 import { DateTime } from 'luxon';
 
@@ -13,6 +13,9 @@ interface PlaylistsProps extends RouteComponentProps {
 
 const Playlists: React.FC<PlaylistsProps> = ({history, location, playlists}) => {
   const [loggedIn] = useLocalStorage('loggedIn', false);
+  const [showAlert, setShowAlert] = useState(false);
+  const [selectedPlaylist, setSelectedPlaylist] : any = useState(null);
+
 
   useEffect(() => {
     if(location.search) {
@@ -32,9 +35,14 @@ const Playlists: React.FC<PlaylistsProps> = ({history, location, playlists}) => 
     }
   }, [location, history]);
 
-  const deletePlaylist = (e: React.MouseEvent<HTMLIonIconElement, MouseEvent>, p: {id: number, name: string, date: string, user_id: number, songs_id: Array<any>}) => {
+  const confirmDelete = (e: React.MouseEvent<HTMLIonIconElement, MouseEvent>, p: {id: number, name: string, date: string, user_id: number, songs_id: Array<any>}) => {
     e.stopPropagation();
-    API.post("/delete/playlist", p)
+    setSelectedPlaylist(p);
+    setShowAlert(true);
+  };
+
+  const deletePlaylist = () => {
+    API.post("/delete/playlist", selectedPlaylist)
     .then((res: any) => {
         if (res.status === 200) {
           window.location.reload();
@@ -48,6 +56,18 @@ const Playlists: React.FC<PlaylistsProps> = ({history, location, playlists}) => 
   const showPlaylist = (id: number) => {
     history.push(`/playlist/${id}`);
   }
+
+  const isToday = (date: string): boolean => {
+    const givenDate = DateTime.fromISO(date);
+    const today = DateTime.now();
+    return givenDate.hasSame(today, 'day');
+  };
+
+  const dateInThePast = (date: string): boolean => {
+    const givenDate = DateTime.fromISO(date).startOf('day');
+    const today = DateTime.now().startOf('day');
+    return givenDate < today;
+  };
 
   return (
     <IonPage>
@@ -66,12 +86,12 @@ const Playlists: React.FC<PlaylistsProps> = ({history, location, playlists}) => 
 
         {playlists && playlists.map((playlist: { id: number; name: string; date: string; user_id: number; songs_id: any[]; }, i: React.Key | null | undefined) => {
               return (
-                <IonCard key={i} button={true} onClick={() => {showPlaylist(playlist.id)}}>
+                <IonCard key={i} button={true} onClick={() => {showPlaylist(playlist.id)}} className={`${dateInThePast(playlist.date) ? 'past' : ''} ${isToday(playlist.date) ? 'today' : ''}`}>
                   <IonCardHeader>
                     <IonCardTitle>{playlist.name}</IonCardTitle>
                     <IonCardSubtitle>{DateTime.fromISO(playlist.date, {zone: 'utc'}).toFormat('d. M. yyyy - HH:mm')}</IonCardSubtitle>
                     <IonIcon icon={trashOutline} style={{position: "absolute", cursor: "pointer", fontSize: "25px", top: "25px", right: "15px"}}
-                                    onClick={(e) => {deletePlaylist(e, playlist)}}></IonIcon>
+                                    onClick={(e) => {confirmDelete(e, playlist)}}></IonIcon>
                   </IonCardHeader>
                 </IonCard>
               );
@@ -81,6 +101,26 @@ const Playlists: React.FC<PlaylistsProps> = ({history, location, playlists}) => 
             <IonIcon icon={add} />
           </IonFabButton>
         </IonFab>}
+        <IonAlert
+          isOpen={showAlert}
+          onDidDismiss={() => setShowAlert(false)}
+          header="Potvrdiť vymazanie"
+          message={`Naozaj chcete vymazať playlist: ${selectedPlaylist?.name}`}
+          buttons={[{
+              text: 'Zrušiť',
+              role: 'cancel',
+              handler: () => {
+                  setShowAlert(false);
+              },
+          },
+          {
+              text: 'OK',
+              role: 'confirm',
+              handler: () => {
+                deletePlaylist();
+              },
+          },]}
+      />
       </IonContent>
     </IonPage>
   );
