@@ -1,5 +1,5 @@
-import { IonContent, IonPage, IonAlert, IonFab, IonFabButton,  IonToast, IonIcon, IonLabel, IonButtons, IonInput, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle, IonProgressBar } from '@ionic/react';
-import { OverlayEventDetail } from '@ionic/core/components';
+import { IonContent, IonPage, IonAlert, IonFab, IonFabButton,  IonToast, IonIcon, IonLabel, IonButtons, IonInput, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle, IonProgressBar, IonReorderGroup, IonItem, IonReorder } from '@ionic/react';
+import { ItemReorderEventDetail, OverlayEventDetail } from '@ionic/core/components';
 import { addOutline, musicalNote, pencil, trash, trashOutline } from 'ionicons/icons';
 import React, { useEffect, useState, useRef } from 'react';
 import { RouteComponentProps, withRouter } from 'react-router';
@@ -24,7 +24,9 @@ interface RecordingData {
 
 const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, songs, playlists, recordings}) => {
     const [song, setSong] = useState<any>(null);
-    const [showAlert, setShowAlert] = useState(false);
+    const [showAlertDeleteSong, setShowAlertDeleteSong] = useState(false);
+    const [showAlertDeleteRecording, setShowAlertDeleteRecording] = useState(false);
+    const [selectedRecording, setSelectedRecording] : any = useState(null);
     const [toastRecordingMessage, setToastRecordingMessage] = useState<string>("");
     const [chordView, setChordView] = useState('block');
     const [uploading, setUploading] = useState(false);
@@ -43,6 +45,8 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
     const maxLineLength = 36;
     const timerRef : any = useRef();
     const isLongPress : any = useRef();
+    const startTouchPos = useRef({ x: 0, y: 0 });
+    const isScrolling = useRef(false);
 
     const mode = (arr: any) => {
         return arr.sort((a: any,b: any) =>
@@ -51,10 +55,19 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
         ).pop();
     }
 
+    const confirmDelete = (e: React.MouseEvent<HTMLIonIconElement, MouseEvent>, r: {id: number, name: string, pathtofile: string, song_id: number, user_id: number}) => {
+        e.stopPropagation();
+        setSelectedRecording(r);
+        setShowAlertDeleteRecording(true);
+    };
+
     useEffect(() => {
         if (isSuccess) {
             setToastRecordingMessage("Nahrávka bola úspešne pridaná k pesničke");
             setShowToastRecording(true);
+            setTimeout(()=>{
+                window.location.reload();
+            }, 1000)
         }
     }, [isSuccess]);
 
@@ -191,18 +204,19 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
             formData.append("name", formValues.name);
             formData.append("song_id", song.id);
             formData.append("user_id", "1");
+            formData.append("recording_order", String(getCurrentRecordingOrder()));
             formValues.recordingMedia && formData.append("file", formValues.recordingMedia);            
             await uploadForm(formData);
             modalRecording.current?.dismiss('confirm');
-            return setUploading(false);;
+            return setUploading(false);
         } else {
             setToastRecordingMessage("Zadajte názov nahrávky a vyberte súbor");
             setShowToastRecording(true);
         }
     }
 
-    const deleteRecording = (r: {id: number, name: string, pathtofile: string, song_id: number, user_id: number}) => {
-        API.post("/delete/recording", r)
+    const deleteRecording = () => {
+        API.post("/delete/recording", selectedRecording)
         .then((res: any) => {
             if (res.status === 200) {}
         })
@@ -231,32 +245,52 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
 
     
     function handleOnClick() {
-        if ( isLongPress.current ) return;
+        if (isLongPress.current || isScrolling.current) return;
+        // Your focusMode logic here
     }
-
-    function handleOnMouseDown() {
-        startPressTimer();
-    }
-      
-    function handleOnTouchStart() {
+    
+    function handleOnMouseDown(e: any) {
+        startTouchPos.current = { x: e.clientX, y: e.clientY };
+        isScrolling.current = false;
         startPressTimer();
     }
     
-    function handleOnMouseUp() {
-      clearTimeout(timerRef.current);
+    function handleOnTouchStart(e: any) {
+        startTouchPos.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        isScrolling.current = false;
+        startPressTimer();
     }
-
     
-    function handleOnTouchEnd() {
-      clearTimeout(timerRef.current);
+    function handleOnMouseUp(e: any) {
+        clearTimeout(timerRef.current);
+        isScrolling.current = false;
     }
-
+    
+    function handleOnTouchEnd(e: any) {
+        clearTimeout(timerRef.current);
+        isScrolling.current = false;
+    }
+    
+    function handleOnMouseMove(e: any) {
+        if (Math.abs(e.clientX - startTouchPos.current.x) > 10 || Math.abs(e.clientY - startTouchPos.current.y) > 10) {
+            isScrolling.current = true; // Movement detected, consider this a scroll or swipe
+        }
+    }
+    
+    function handleOnTouchMove(e: any) {
+        if (Math.abs(e.touches[0].clientX - startTouchPos.current.x) > 10 || Math.abs(e.touches[0].clientY - startTouchPos.current.y) > 10) {
+            isScrolling.current = true; // Movement detected, consider this a scroll or swipe
+        }
+    }
+    
     function startPressTimer() {
         isLongPress.current = false;
         timerRef.current = setTimeout(() => {
-            isLongPress.current = true;
-            setFocusMode((prevValue: boolean) => !prevValue);
-        }, 1000)
+            if (!isScrolling.current) {
+                isLongPress.current = true;
+                setFocusMode((prevValue) => !prevValue);
+            }
+        }, 1000);
     }
 
     const getAudioType = (filename: string) : string => {
@@ -266,13 +300,78 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
         else return ``;
     }
 
+    const getCurrentRecordingOrder = () : number => {
+        const relatedRecordings = recordings.filter((r: { song_id: any }) => r.song_id === song?.id);
+        const maxRecordingOrder = relatedRecordings.length > 0 
+            ? Math.max(...relatedRecordings.map((r: { recording_order: number; }) => r.recording_order))
+            : 0;
+        console.log(maxRecordingOrder + 1);
+        return maxRecordingOrder + 1;
+    }
+
+    const handleReorder = (event: CustomEvent<ItemReorderEventDetail>) => {
+        const fromIndex = event.detail.from;
+        const toIndex = event.detail.to;
+
+        // Get only recordings related to the current song and sort by `recording_order`
+        const relatedRecordings = recordings
+            .filter((r: { song_id: any }) => r.song_id === song?.id)
+            .sort((a: any, b: any) => a.recording_order - b.recording_order);
+
+        // Adjust recording_order based on drag direction
+        if (fromIndex < toIndex) {
+            // Dragging down: increment recording_order for items between fromIndex and toIndex
+            relatedRecordings[fromIndex].recording_order = toIndex + 1;
+            for (let i = fromIndex + 1; i <= toIndex; i++) {
+                relatedRecordings[i].recording_order -= 1;
+            }
+        } else if (fromIndex > toIndex) {
+            // Dragging up: decrement recording_order for items between toIndex and fromIndex
+            relatedRecordings[fromIndex].recording_order = toIndex + 1;
+            for (let i = toIndex; i < fromIndex; i++) {
+                relatedRecordings[i].recording_order += 1;
+            }
+        }
+        updateRecordings(relatedRecordings);
+
+        // Finish the reorder and position the item in the DOM based on
+        // where the gesture ended. This method can also be called directly
+        // by the reorder group
+        event.detail.complete();
+    }
+
+    const updateRecordings = (relatedRecordings: any) => {
+        Promise.all(
+            relatedRecordings.map((recording: any) =>
+                API.post("/update/recording", recording)
+                    .then((res) => {
+                        if (res.status === 200) {
+                            console.log(`Recording ${recording.id} updated successfully.`);
+                        }
+                    })
+                    .catch((error) => {
+                        console.error(`Error updating recording ${recording.id}:`, error);
+                    })
+            )
+        ).then(() => {
+            console.log("All recordings updated successfully.");
+            setToastRecordingMessage("Nahrávky boli preusporiadané");
+            setShowToastRecording(true);
+        }).catch((error) => {
+            console.error("Error in updating recordings:", error);
+        });
+    };
+
     return (
         <IonPage>
-            <IonContent fullscreen onClick={handleOnClick}
+            <IonContent fullscreen
+                onClick={handleOnClick}
                 onMouseDown={handleOnMouseDown}
-                onMouseUp={handleOnMouseUp}
                 onTouchStart={handleOnTouchStart}
-                onTouchEnd={handleOnTouchEnd}>
+                onMouseUp={handleOnMouseUp}
+                onTouchEnd={handleOnTouchEnd}
+                onMouseMove={handleOnMouseMove}
+                onTouchMove={handleOnTouchMove}>
                 <div className="xc" style={{borderLeft: song && `5px solid ${getCategoryColor(song.category_id)}`}}>
                     <div className="sb-song">
                         {song?.content.map((line: { chords: { chord: string, pos: number }[]; text: string }, i: React.Key) => {
@@ -285,18 +384,29 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                             );
                         })}
                     </div>
-                    {song && recordings && recordings.length !== 0 && recordings.filter((r: { song_id: any; }) => r.song_id === song?.id).map((r: any) => {
-                        return (
-                            <div key={r.id}>
-                                <pre style={{textAlign: "center"}}>{r.name}</pre>
-                                <audio controls>
-                                    <source src={r.pathtofile} type={getAudioType(r.pathtofile)}></source>
-                                </audio>
-                                {loggedIn && <IonIcon icon={trashOutline} style={{cursor: "pointer", fontSize: "20px", height: "54px", verticalAlign: "top", marginLeft: "10px"}}
-                                    onClick={() => {deleteRecording(r)}}></IonIcon>}
-                            </div>
-                        );
-                    })}
+                    <IonReorderGroup disabled={false} onIonItemReorder={handleReorder}>
+                        {song && recordings && recordings.length !== 0 && recordings.filter((r: { song_id: any; }) => r.song_id === song?.id).sort((a: any, b: any) => a.recording_order - b.recording_order).map((r: any) => {
+                            return (
+                                <IonItem class="recording" key={r.id}>
+                                    <IonLabel>
+                                        <div className="recording-cont">
+                                            <span>{r.name}</span>
+                                            <span>
+                                                <audio controls>
+                                                    <source src={r.pathtofile} type={getAudioType(r.pathtofile)}></source>
+                                                </audio>
+                                            </span>
+                                        </div>
+                                    </IonLabel>                                    
+                                    {loggedIn && <IonIcon icon={trashOutline} style={{cursor: "pointer", fontSize: "20px", height: "54px", verticalAlign: "top", marginLeft: "10px"}}
+                                        onClick={(e) => {confirmDelete(e, r)}}></IonIcon>}
+                                    
+                                    <IonReorder slot="start"></IonReorder>
+                                </IonItem>
+                                
+                            );
+                        })}
+                    </IonReorderGroup>
                     <IonButton style={{margin: `20px`}} id="open-modal-recording">Pridať nahrávku</IonButton>
                     <IonToast isOpen={showToastRecording} onDidDismiss={() => setShowToastRecording(false)} message={toastRecordingMessage} duration={1500} />
                     <IonModal ref={modalRecording} trigger="open-modal-recording" onWillDismiss={(ev) => onWillDismissRecording(ev)}>
@@ -352,7 +462,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                     </IonFabButton>
                 </IonFab>}
                 {!focusMode && loggedIn && song && <IonFab slot="fixed" vertical="bottom" horizontal="start">
-                    <IonFabButton color="danger" onClick={() => {setShowAlert(true);}}>
+                    <IonFabButton color="danger" onClick={() => {setShowAlertDeleteSong(true);}}>
                         <IonIcon icon={trash} />
                     </IonFabButton>
                 </IonFab>}
@@ -367,15 +477,15 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                     </IonFabButton>
                 </IonFab>}
                 <IonAlert
-                    isOpen={showAlert}
-                    onDidDismiss={() => setShowAlert(false)}
+                    isOpen={showAlertDeleteSong}
+                    onDidDismiss={() => setShowAlertDeleteSong(false)}
                     header="Potvrdiť vymazanie"
                     message={`Naozaj chcete vymazať pieseň: ${song?.name}`}
                     buttons={[{
                         text: 'Zrušiť',
                         role: 'cancel',
                         handler: () => {
-                            setShowAlert(false);
+                            setShowAlertDeleteSong(false);
                         },
                       },
                       {
@@ -383,6 +493,26 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                         role: 'confirm',
                         handler: () => {
                             deleteSong(song);
+                        },
+                      },]}
+                />
+                <IonAlert
+                    isOpen={showAlertDeleteRecording}
+                    onDidDismiss={() => setShowAlertDeleteRecording(false)}
+                    header="Potvrdiť vymazanie"
+                    message={`Naozaj chcete vymazať nahrávku: ${selectedRecording?.name}`}
+                    buttons={[{
+                        text: 'Zrušiť',
+                        role: 'cancel',
+                        handler: () => {
+                            setShowAlertDeleteRecording(false);
+                        },
+                      },
+                      {
+                        text: 'OK',
+                        role: 'confirm',
+                        handler: () => {
+                            deleteRecording();
                         },
                       },]}
                 />

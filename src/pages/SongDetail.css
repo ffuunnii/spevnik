@@ -10,6 +10,49 @@
     white-space: pre;
 }
 
+ion-item {
+    display: flex;
+    flex-direction: row;
+}
+
+ion-item.recording {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    --border-width: 0;
+    --border-color: white;
+}
+
+ion-item.recording audio {
+    margin: 0 10px;
+}
+
+.recording-cont {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.recording-cont span:first-of-type {
+    margin-bottom: 5px;
+}
+
+.recording-cont span {
+    display: flex;
+}
+
+@media (max-width: 600px) { /* Adjust 600px as needed for your small screen breakpoint */
+    ion-reorder {
+      --ion-margin-inline-end: 4px; /* Adjust the end margin for small screens */
+      margin-inline-end: 4px !important;
+    }
+
+    ion-item.recording audio {
+        margin: 0px;
+        max-width: 250px;
+    }
+}
+
 @media print {
     .xc {
         border-left: none;

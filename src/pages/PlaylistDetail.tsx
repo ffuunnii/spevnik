@@ -41,7 +41,7 @@ const PlaylistDetail: React.FC<PlaylistDetailProps> = ({match, categories, songs
     const confirmDelete = (e: React.MouseEvent<HTMLIonItemOptionElement, MouseEvent>, s: { id: any; category_id: any; name: boolean | null | undefined; }) => {
         e.stopPropagation();
         setSelectedSong(s);
-        setShowAlert(true); // Show the alert
+        setShowAlert(true);
     };
 
     const removeSongFromPlaylist = async () => {        
