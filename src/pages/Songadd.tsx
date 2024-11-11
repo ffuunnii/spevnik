@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonItem, IonList, IonSelect, IonSelectOption, IonButton } from '@ionic/react';
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonItem, IonList, IonSelect, IonSelectOption, IonButton, IonInput } from '@ionic/react';
 import { RouteComponentProps, withRouter } from 'react-router';
 import API from '../api';
 
 const chordMapping: { [key: string]: string; } = {
     "Bm": "Hm",
-    //"B": "H",
+    "B": "H",
     "B♭": "B ",
     "B♭m": "Bm "
 }
@@ -18,6 +18,8 @@ interface SongaddProps extends RouteComponentProps {
 const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcategories}) => {
 
     const [song, setSong] = useState<any>(null);
+    const [name, setName] = useState<string>("");
+    const [editing, setEditing] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<any>(null);
     const [selectedSubcategory, setSelectedSubcategory] = useState<any>(null);
     const [subcategoriesFiltered, setSubcategoriesFiltered] = useState<Array<any>>();
@@ -25,10 +27,12 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
     useEffect(() => {
         if(categories && categories.length !== 0) {
             if(location.search) {
+                setEditing(true);
                 const search = location.search;
                 const params = new URLSearchParams(search);
-                const song_id : Array<number> = [Number(params.get('usid'))];
+                const song_id : number = Number(params.get('usid'));
                 const song_name : string | null = params.get('usname');
+                if (song_name) setName(song_name);
                 const song_category : number | null = Number(params.get('uscategoryid'));
                 if (selectedCategory === null) setSelectedCategory(song_category);
                 setSong({
@@ -155,10 +159,16 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
 
     const addSong = () => {
         if (song.category_id) {
-            if (song.id) {
+            if (editing) {
+                if (name) song.name = name;
                 API.post("/update/song", song)
                 .then((res: any) => {
-                   if (res.status === 200) history.push(`/songs/${song.id}`);
+                    if (res.status === 200) {
+                        setTimeout(()=>{
+                            window.location.href = `/songs/${song.id}`;
+                        }, 0);
+                    }
+                   
                 })
                 .catch((error: any)=>{
                   
@@ -168,7 +178,9 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
                 .then((res: any) => {
                    if (res.status === 200) {
                     const url = song.subcategory_id ? `/subcategories/${song.subcategory_id}` : `/categories/${song.category_id}`;
-                    history.push(url);
+                    setTimeout(()=>{
+                        window.location.href = url;
+                    }, 0);
                    }
                 })
                 .catch((error: any)=>{
@@ -187,6 +199,9 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
             </IonHeader>
             <IonContent fullscreen>
                 <IonList>
+                    {editing && <IonItem>
+                        <IonInput value={name} onIonChange={e => setName(e.detail.value!)} placeholder='Názov piesne'></IonInput>
+                    </IonItem>}
                     <IonItem>
                         <IonSelect placeholder="Vyberte kategóriu"
                             value={selectedCategory}
@@ -211,7 +226,7 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
                     </IonItem> }
                 </IonList>
                 <div style={{padding: "10px"}}><input type="file" onChange={(e) => showFile(e)} /></div>
-                <IonButton onClick={() => { addSong() }}>{`${song?.id ? 'Upraviť pieseň' : 'Pridať pieseň'}`}</IonButton>
+                <IonButton onClick={() => { addSong() }}>{`${editing ? 'Upraviť pieseň' : 'Pridať pieseň'}`}</IonButton>
             </IonContent>
         </IonPage>
     );

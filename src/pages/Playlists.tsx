@@ -84,7 +84,7 @@ const Playlists: React.FC<PlaylistsProps> = ({history, location, playlists}) => 
           message={'Chvíľku strpenia...'}
         />
 
-        {playlists && playlists.map((playlist: { id: number; name: string; date: string; user_id: number; songs_id: any[]; }, i: React.Key | null | undefined) => {
+        {playlists && playlists.sort((a: { date: string | number | Date; }, b: { date: string | number | Date; }) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((playlist: { id: number; name: string; date: string; user_id: number; songs_id: any[]; }, i: React.Key | null | undefined) => {
               return (
                 <IonCard key={i} button={true} onClick={() => {showPlaylist(playlist.id)}} className={`${dateInThePast(playlist.date) ? 'past' : ''} ${isToday(playlist.date) ? 'today' : ''}`}>
                   <IonCardHeader>

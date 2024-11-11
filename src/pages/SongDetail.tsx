@@ -1,4 +1,4 @@
-import { IonContent, IonPage, IonAlert, IonFab, IonFabButton,  IonToast, IonIcon, IonLabel, IonButtons, IonInput, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle, IonProgressBar, IonReorderGroup, IonItem, IonReorder } from '@ionic/react';
+import { IonContent, IonPage, IonAlert, IonFab, IonFabButton,  IonToast, IonIcon, IonLabel, IonButtons, IonInput, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle, IonProgressBar, IonReorderGroup, IonItem, IonReorder, IonSpinner } from '@ionic/react';
 import { ItemReorderEventDetail, OverlayEventDetail } from '@ionic/core/components';
 import { addOutline, musicalNote, pencil, trash, trashOutline } from 'ionicons/icons';
 import React, { useEffect, useState, useRef } from 'react';
@@ -218,7 +218,13 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
     const deleteRecording = () => {
         API.post("/delete/recording", selectedRecording)
         .then((res: any) => {
-            if (res.status === 200) {}
+            if (res.status === 200) {
+                setToastRecordingMessage("Nahrávka bola vymazaná");
+                setShowToastRecording(true);
+                setTimeout(()=>{
+                    window.location.reload();
+                }, 1000)
+            }
         })
         .catch((error: any)=>{
           
@@ -372,6 +378,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                 onTouchEnd={handleOnTouchEnd}
                 onMouseMove={handleOnMouseMove}
                 onTouchMove={handleOnTouchMove}>
+                {!song && <div className="spinner-wrapper"><IonSpinner name="dots"></IonSpinner></div>}
                 <div className="xc" style={{borderLeft: song && `5px solid ${getCategoryColor(song.category_id)}`}}>
                     <div className="sb-song">
                         {song?.content.map((line: { chords: { chord: string, pos: number }[]; text: string }, i: React.Key) => {
@@ -401,15 +408,15 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                                     {loggedIn && <IonIcon icon={trashOutline} style={{cursor: "pointer", fontSize: "20px", height: "54px", verticalAlign: "top", marginLeft: "10px"}}
                                         onClick={(e) => {confirmDelete(e, r)}}></IonIcon>}
                                     
-                                    <IonReorder slot="start"></IonReorder>
+                                    {loggedIn && recordings.filter((r: { song_id: any; }) => r.song_id === song?.id).length > 1 && <IonReorder slot="start"></IonReorder>}
                                 </IonItem>
                                 
                             );
                         })}
                     </IonReorderGroup>
-                    <IonButton style={{margin: `20px`}} id="open-modal-recording">Pridať nahrávku</IonButton>
+                    {song && <IonButton style={{margin: `20px`}} id="open-modal-recording">Pridať nahrávku</IonButton>}
                     <IonToast isOpen={showToastRecording} onDidDismiss={() => setShowToastRecording(false)} message={toastRecordingMessage} duration={1500} />
-                    <IonModal ref={modalRecording} trigger="open-modal-recording" onWillDismiss={(ev) => onWillDismissRecording(ev)}>
+                    {song && <IonModal ref={modalRecording} trigger="open-modal-recording" onWillDismiss={(ev) => onWillDismissRecording(ev)}>
                         <IonHeader>
                             <IonToolbar>
                                 <IonButtons slot="start">
@@ -428,7 +435,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                             <input type="file" onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleRecordingFileChange(event)} accept=".m4a,.mp3" />
                             {uploading && <IonProgressBar value={progress}></IonProgressBar>}
                         </IonContent>
-                    </IonModal>
+                    </IonModal>}
                 </div>
                 
                 <IonModal ref={modal} trigger="open-modal" onWillDismiss={(ev) => onWillDismiss(ev)}>
@@ -471,7 +478,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                         <IonIcon icon={pencil} />
                     </IonFabButton>
                 </IonFab>}
-                {!focusMode && loggedIn && <IonFab slot="fixed" vertical="top" horizontal="end">
+                {!focusMode && loggedIn && song && <IonFab slot="fixed" vertical="top" horizontal="end">
                     <IonFabButton id="open-modal" color="success">
                         <IonIcon icon={addOutline} />
                     </IonFabButton>

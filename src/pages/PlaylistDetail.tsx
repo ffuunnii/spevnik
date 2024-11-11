@@ -127,7 +127,7 @@ const PlaylistDetail: React.FC<PlaylistDetailProps> = ({match, categories, songs
                             <IonItemSliding key={i} id={song.id}>
                                 <IonItem button={true} href={`/songs/${song.id}`} style={{borderLeft: `10px solid ${getCategoryColor(song.category_id)}`}}>
                                     <IonLabel>{`${song.name}`}</IonLabel>
-                                    <IonReorder slot="end"></IonReorder>
+                                    {loggedIn && playlistSongs.length > 1 && <IonReorder slot="end"></IonReorder>}
                                 </IonItem>
                                 {loggedIn && <IonItemOptions side="end">
                                 <IonItemOption color="danger" onClick={(e) => {confirmDelete(e, song)}}>
