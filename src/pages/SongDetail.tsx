@@ -8,6 +8,7 @@ import API from '../api';
 import { format, parseISO } from 'date-fns';
 import { useLocalStorage } from 'usehooks-ts';
 import { useUploadForm } from '../components/hook';
+import { DateTime } from 'luxon';
 
 interface SongDetailProps extends RouteComponentProps {
     categories?: any;
@@ -368,6 +369,18 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
         });
     };
 
+    const isToday = (date: string): boolean => {
+        const givenDate = DateTime.fromISO(date);
+        const today = DateTime.now();
+        return givenDate.hasSame(today, 'day');
+    };
+
+    const dateInThePast = (date: string): boolean => {
+        const givenDate = DateTime.fromISO(date).startOf('day');
+        const today = DateTime.now().startOf('day');
+        return givenDate < today;
+    };
+
     return (
         <IonPage>
             <IonContent fullscreen
@@ -438,16 +451,16 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                     </IonModal>}
                 </div>
                 
-                <IonModal ref={modal} trigger="open-modal" onWillDismiss={(ev) => onWillDismiss(ev)}>
+                {song && <IonModal ref={modal} trigger="open-modal" onWillDismiss={(ev) => onWillDismiss(ev)}>
                     <IonHeader>
                         <IonToolbar>
                             <IonTitle>Pridať do playlistu</IonTitle>                            
                         </IonToolbar>
                     </IonHeader>
                     <IonContent className="ion-padding">
-                    {playlists && playlists.map((playlist: { id: number; name: string; date: string; song_ids: Array<any>; user_id: number}, i: React.Key | null | undefined) => {
+                    {playlists && playlists.sort((a: { date: string | number | Date; }, b: { date: string | number | Date; }) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((playlist: { id: number; name: string; date: string; song_ids: Array<any>; user_id: number}, i: React.Key | null | undefined) => {
                         return (
-                            <IonCard key={i} button={true} onClick={() => {addSongToPlaylist(playlist);}}>
+                            <IonCard key={i} button={true} onClick={() => {addSongToPlaylist(playlist);}} className={`${dateInThePast(playlist.date) ? 'past' : ''} ${isToday(playlist.date) ? 'today' : ''}`}>
                             <IonCardHeader>
                                 <IonCardTitle>{playlist.name}</IonCardTitle>
                                 <IonCardSubtitle>{format(parseISO(playlist.date), 'd. M. yyyy - HH:mm')}</IonCardSubtitle>
@@ -461,7 +474,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                         </IonCardHeader>
                         </IonCard>
                     </IonContent>
-                </IonModal>
+                </IonModal>}
                 <IonToast isOpen={showToastPlaylist} onDidDismiss={() => setShowToastPlaylist(false)} message="Pesnička bola pridaná do playlistu" duration={1500} />
                 {!focusMode && song && <IonFab slot="fixed" vertical="bottom" horizontal="end">
                     <IonFabButton onClick={() => {chordView === 'block' ? setChordView('none') : setChordView('block')}}>
