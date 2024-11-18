@@ -86,12 +86,11 @@ const Playlists: React.FC<PlaylistsProps> = ({history, location, playlists}) => 
 
         {playlists && playlists.sort((a: { date: string | number | Date; }, b: { date: string | number | Date; }) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((playlist: { id: number; name: string; date: string; user_id: number; songs_id: any[]; }, i: React.Key | null | undefined) => {
               return (
-                <IonCard key={i} button={true} onClick={() => {showPlaylist(playlist.id)}} className={`${dateInThePast(playlist.date) ? 'past' : ''} ${isToday(playlist.date) ? 'today' : ''}`}>
+                <IonCard class="playlist-card" key={i} button={true} onClick={() => {showPlaylist(playlist.id)}} className={`${dateInThePast(playlist.date) ? 'past' : ''} ${isToday(playlist.date) ? 'today' : ''}`}>
                   <IonCardHeader>
                     <IonCardTitle>{playlist.name}</IonCardTitle>
                     <IonCardSubtitle>{DateTime.fromISO(playlist.date, {zone: 'utc'}).toFormat('d. M. yyyy - HH:mm')}</IonCardSubtitle>
-                    <IonIcon icon={trashOutline} style={{position: "absolute", cursor: "pointer", fontSize: "25px", top: "25px", right: "15px"}}
-                                    onClick={(e) => {confirmDelete(e, playlist)}}></IonIcon>
+                    <IonIcon icon={trashOutline} onClick={(e) => {confirmDelete(e, playlist)}}></IonIcon>
                   </IonCardHeader>
                 </IonCard>
               );

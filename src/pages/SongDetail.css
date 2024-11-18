@@ -55,6 +55,18 @@ ion-item.recording audio {
     display: flex;
 }
 
+.add-to-playlists .playlist-card ion-card-header {
+    padding-right: 0px;
+}
+  
+.add-to-playlists .playlist-card ion-card-title {
+    margin-right: 10px;
+}
+  
+.add-to-playlists .playlist-card ion-card-subtitle {
+    margin-right: 10px;
+}
+
 @media (max-width: 600px) { /* Adjust 600px as needed for your small screen breakpoint */
     ion-reorder {
       --ion-margin-inline-end: 4px; /* Adjust the end margin for small screens */

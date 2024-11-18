@@ -457,21 +457,21 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                             <IonTitle>Pridať do playlistu</IonTitle>                            
                         </IonToolbar>
                     </IonHeader>
-                    <IonContent className="ion-padding">
-                    {playlists && playlists.sort((a: { date: string | number | Date; }, b: { date: string | number | Date; }) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((playlist: { id: number; name: string; date: string; song_ids: Array<any>; user_id: number}, i: React.Key | null | undefined) => {
-                        return (
-                            <IonCard key={i} button={true} onClick={() => {addSongToPlaylist(playlist);}} className={`${dateInThePast(playlist.date) ? 'past' : ''} ${isToday(playlist.date) ? 'today' : ''}`}>
+                    <IonContent class="add-to-playlists" className="ion-padding">
+                        {playlists && playlists.sort((a: { date: string | number | Date; }, b: { date: string | number | Date; }) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((playlist: { id: number; name: string; date: string; song_ids: Array<any>; user_id: number}, i: React.Key | null | undefined) => {
+                            return (
+                                <IonCard class="playlist-card" key={i} button={true} onClick={() => {addSongToPlaylist(playlist);}} className={`${dateInThePast(playlist.date) ? 'past' : ''} ${isToday(playlist.date) ? 'today' : ''}`}>
+                                <IonCardHeader>
+                                    <IonCardTitle>{playlist.name}</IonCardTitle>
+                                    <IonCardSubtitle>{format(parseISO(playlist.date), 'd. M. yyyy - HH:mm')}</IonCardSubtitle>
+                                </IonCardHeader>
+                                </IonCard>
+                            );
+                        })}
+                        <IonCard button={true} href={`/playlistadd?songid=${song?.id}`}>
                             <IonCardHeader>
-                                <IonCardTitle>{playlist.name}</IonCardTitle>
-                                <IonCardSubtitle>{format(parseISO(playlist.date), 'd. M. yyyy - HH:mm')}</IonCardSubtitle>
+                                <IonCardTitle>Nový playlist</IonCardTitle>
                             </IonCardHeader>
-                            </IonCard>
-                        );
-                    })}
-                    <IonCard button={true} href={`/playlistadd?songid=${song?.id}`}>
-                        <IonCardHeader>
-                            <IonCardTitle>Nový playlist</IonCardTitle>
-                        </IonCardHeader>
                         </IonCard>
                     </IonContent>
                 </IonModal>}
