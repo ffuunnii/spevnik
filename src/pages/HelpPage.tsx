@@ -2,6 +2,8 @@ import { IonAccordion, IonAccordionGroup, IonContent, IonIcon, IonItem, IonLabel
 import {
   addOutline,
   createOutline,
+  easelOutline,
+  optionsOutline,
   helpCircleOutline,
   listOutline,
   logInOutline,
@@ -82,6 +84,65 @@ export default function HelpPage() {
               Okrúhlym tlačidlom <Icon icon={musicalNote} /> vpravo dole <strong>skryjete alebo zobrazíte
               akordy</strong> – napríklad pre speváka, ktorý potrebuje len text. Nastavenie si aplikácia
               zapamätá.
+            </p>
+          </Section>
+
+          <Section value="display" title="Transpozícia a veľkosť písma">
+            <p>
+              V hornej lište piesne kliknite na <Icon icon={optionsOutline} /> <strong>Zobrazenie</strong>:
+            </p>
+            <ul>
+              <li>
+                <strong>Transpozícia</strong> – tlačidlami − a + posuniete všetky akordy o poltón nižšie alebo
+                vyššie (napr. keď je pieseň pre spevákov príliš vysoko). Šípkou v kruhu sa vrátite do pôvodnej
+                tóniny. Nad textom sa potom zobrazuje „Transpozícia +2“, aby bolo jasné, že akordy nie sú
+                pôvodné. Spevník si transpozíciu pamätá pre každú pieseň zvlášť, ale len na vašom zariadení –
+                ostatným sa pieseň zobrazuje v pôvodnej tónine.
+              </li>
+              <li>
+                <strong>Veľkosť písma</strong> – malým a veľkým A zmenšíte alebo zväčšíte text piesne. Riadky sa
+                automaticky zalomia podľa šírky obrazovky. Nastavenie platí pre všetky piesne.
+              </li>
+              <li>
+                <strong>Zobraziť akordy</strong> – to isté ako okrúhle tlačidlo vpravo dole.
+              </li>
+            </ul>
+          </Section>
+
+          <Section value="projector" title="Projektor – text na plátno alebo televízor">
+            <p>
+              Projektor zobrazí text piesne veľkým bielym písmom na čiernom pozadí, po slohách a cez celú
+              obrazovku. Akordy sa nezobrazujú.
+            </p>
+            <ul>
+              <li>
+                <strong>Jedna pieseň:</strong> <Icon icon={optionsOutline} /> Zobrazenie → <em>Projektor</em>.
+              </li>
+              <li>
+                <strong>Celý playlist:</strong> v otvorenom playliste kliknite hore na <Icon icon={easelOutline} />.
+                Piesne idú za sebou v poradí playlistu.
+              </li>
+            </ul>
+            <p>Ovládanie:</p>
+            <ul>
+              <li>
+                <strong>Ďalšia sloha:</strong> kliknutie alebo ťuknutie na obrazovku, šípka vpravo, medzerník
+                alebo tlačidlo prezentéra (klikera).
+              </li>
+              <li>
+                <strong>Predchádzajúca sloha:</strong> kliknutie do ľavej tretiny obrazovky alebo šípka vľavo.
+              </li>
+              <li>
+                <strong>Čierna obrazovka</strong> (napr. počas kázne): kláves B alebo bodka, alebo tlačidlo s
+                mesiačikom. Ďalším stlačením sa text vráti.
+              </li>
+              <li>
+                <strong>Koniec:</strong> kláves Esc alebo tlačidlo ✕.
+              </li>
+            </ul>
+            <p>
+              Tip: počítač pripojte k projektoru, nastavte <em>Duplikovať obrazovku</em> a v prehliadači otvorte
+              spevník. Písmo sa samo prispôsobí veľkosti plátna.
             </p>
           </Section>
 
@@ -166,7 +227,8 @@ export default function HelpPage() {
               </li>
             </ol>
             <p>
-              Akordy sa automaticky prepíšu do slovenského značenia (B → H, Bm → Hm, B♭ → B).
+              Akordy sa automaticky prepíšu do slovenského značenia: anglické B sa zmení na H (B7 → H7, Bm → Hm)
+              a anglické B♭ na slovenské B.
             </p>
           </Section>
 

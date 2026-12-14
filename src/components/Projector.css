@@ -1,0 +1,70 @@
+.projector {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: #000;
+  color: #fff;
+  user-select: none;
+  cursor: default;
+}
+
+.projector-stage {
+  position: absolute;
+  inset: 4vh 4vw 9vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.projector-text {
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.25;
+  font-family: var(--ion-font-family, sans-serif);
+  font-weight: 600;
+}
+
+.projector-text.hidden {
+  visibility: hidden;
+}
+
+.projector-caption {
+  position: absolute;
+  left: 4vw;
+  bottom: 2.5vh;
+  font-size: clamp(12px, 1.6vh, 20px);
+  color: #888;
+}
+
+.projector-controls {
+  position: absolute;
+  right: 2vw;
+  bottom: 1.5vh;
+  display: flex;
+  gap: 8px;
+  transition: opacity 0.4s;
+}
+
+.projector-controls.faded {
+  opacity: 0;
+}
+
+.projector-controls button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.projector-controls button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}

@@ -1,5 +1,5 @@
-import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonPage, useIonRouter } from '@ionic/react';
-import { createOutline, listOutline, musicalNote, musicalNoteOutline, trashOutline } from 'ionicons/icons';
+import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonPage, IonPopover, useIonRouter } from '@ionic/react';
+import { createOutline, listOutline, musicalNote, musicalNoteOutline, optionsOutline, trashOutline } from 'ionicons/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { deleteSong } from '../api';
@@ -8,26 +8,41 @@ import { AdminOnly } from '../components/AdminOnly';
 import { AttachmentList } from '../components/AttachmentList';
 import { LoadingOrNotFound } from '../components/NotFound';
 import { PageHeader } from '../components/PageHeader';
+import { Projector } from '../components/Projector';
+import { SongDisplayOptions } from '../components/SongDisplayOptions';
 import { SongText } from '../components/SongText';
 import { DEFAULT_COLOR, useData } from '../context/DataContext';
 import { useSettings } from '../context/SettingsContext';
 import { useLongPress } from '../hooks/useLongPress';
 import { useConfirm, useNotify } from '../hooks/useNotify';
+import { useTranspose } from '../hooks/useTranspose';
+import { formatSemitones, transposeChord } from '../lib/transpose';
 import './SongDetail.css';
 
 export default function SongDetail() {
   const id = Number(useParams().id);
   const { songById, categoryById, recordings, sheets, refresh } = useData();
-  const { focusMode, toggleFocusMode, showChords, toggleChords } = useSettings();
+  const { focusMode, toggleFocusMode, showChords, toggleChords, fontScale } = useSettings();
   const router = useIonRouter();
   const confirm = useConfirm();
   const notify = useNotify();
   const longPress = useLongPress(toggleFocusMode);
   const [playlistModalOpen, setPlaylistModalOpen] = useState(false);
+  const [optionsEvent, setOptionsEvent] = useState<Event | null>(null);
+  const [projectorOpen, setProjectorOpen] = useState(false);
+  const [transpose, setTranspose] = useTranspose(id);
 
   const song = songById.get(id);
   const songRecordings = useMemo(() => recordings.filter((r) => r.song_id === id), [recordings, id]);
   const songSheets = useMemo(() => sheets.filter((s) => s.song_id === id), [sheets, id]);
+  const lines = useMemo(
+    () =>
+      transpose === 0 || !song
+        ? (song?.content ?? [])
+        : song.content.map((l) => ({ ...l, chords: l.chords.map((c) => ({ ...c, chord: transposeChord(c.chord, transpose) })) })),
+    [song, transpose],
+  );
+  const projectorSongs = useMemo(() => (song ? [song] : []), [song]);
 
   useEffect(() => {
     if (song) document.title = `${song.name} – Spevník`;
@@ -57,6 +72,10 @@ export default function SongDetail() {
           title={song.name}
           backHref={backHref}
           end={
+            <>
+              <IonButton onClick={(e) => setOptionsEvent(e.nativeEvent)} aria-label="Zobrazenie">
+                <IonIcon slot="icon-only" icon={optionsOutline} />
+              </IonButton>
             <AdminOnly>
               <IonButton onClick={() => setPlaylistModalOpen(true)} aria-label="Pridať do playlistu">
                 <IonIcon slot="icon-only" icon={listOutline} />
@@ -68,12 +87,32 @@ export default function SongDetail() {
                 <IonIcon slot="icon-only" icon={trashOutline} />
               </IonButton>
             </AdminOnly>
+            </>
           }
         />
       )}
+      <IonPopover isOpen={optionsEvent !== null} event={optionsEvent} onDidDismiss={() => setOptionsEvent(null)}>
+        <SongDisplayOptions
+          transpose={transpose}
+          onTranspose={setTranspose}
+          onProjector={() => {
+            setOptionsEvent(null);
+            setProjectorOpen(true);
+          }}
+        />
+      </IonPopover>
+      {projectorOpen && <Projector songs={projectorSongs} onClose={() => setProjectorOpen(false)} />}
       <IonContent {...longPress}>
         <div className="song-page" style={{ borderLeftColor: color }}>
-          <SongText lines={song.content} showChords={showChords} />
+          {transpose !== 0 && (
+            <div className="transpose-note">
+              Transpozícia {formatSemitones(transpose)} ·{' '}
+              <a href="#" onClick={(e) => { e.preventDefault(); setTranspose(0); }}>
+                pôvodná tónina
+              </a>
+            </div>
+          )}
+          <SongText lines={lines} showChords={showChords} fontScale={fontScale} />
           <AttachmentList kind="recording" songId={song.id} items={songRecordings} />
           <AttachmentList kind="sheet" songId={song.id} items={songSheets} />
         </div>

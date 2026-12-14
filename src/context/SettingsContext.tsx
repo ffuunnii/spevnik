@@ -6,7 +6,13 @@ interface SettingsContextValue {
   toggleFocusMode: () => void;
   showChords: boolean;
   toggleChords: () => void;
+  /** Song text size relative to normal (1 = 100 %). */
+  fontScale: number;
+  changeFontScale: (delta: number) => void;
 }
+
+export const FONT_SCALE_MIN = 0.7;
+export const FONT_SCALE_MAX = 2.5;
 
 function usePersistentFlag(key: string, initial: boolean): [boolean, () => void] {
   const [value, setValue] = useState<boolean>(() => {
@@ -26,14 +32,30 @@ function usePersistentFlag(key: string, initial: boolean): [boolean, () => void]
   return [value, toggle];
 }
 
+function usePersistentFontScale(): [number, (delta: number) => void] {
+  const [value, setValue] = useState<number>(() => {
+    const stored = Number(localStorage.getItem('fontScale'));
+    return stored >= FONT_SCALE_MIN && stored <= FONT_SCALE_MAX ? stored : 1;
+  });
+  const change = useCallback((delta: number) => {
+    setValue((v) => {
+      const next = Math.round(Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, v + delta)) * 10) / 10;
+      localStorage.setItem('fontScale', String(next));
+      return next;
+    });
+  }, []);
+  return [value, change];
+}
+
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [focusMode, toggleFocusMode] = usePersistentFlag('focusMode', false);
   const [showChords, toggleChords] = usePersistentFlag('showChords', true);
+  const [fontScale, changeFontScale] = usePersistentFontScale();
   const value = useMemo(
-    () => ({ focusMode, toggleFocusMode, showChords, toggleChords }),
-    [focusMode, toggleFocusMode, showChords, toggleChords],
+    () => ({ focusMode, toggleFocusMode, showChords, toggleChords, fontScale, changeFontScale }),
+    [focusMode, toggleFocusMode, showChords, toggleChords, fontScale, changeFontScale],
   );
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

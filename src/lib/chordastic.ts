@@ -1,13 +1,10 @@
 import type { Chord, Line } from '../types';
 
-/** Chordastic uses English chord names; Slovak notation uses H for B and B for B♭. */
-const CHORD_NAMES: Record<string, string> = {
-  Bm: 'Hm',
-  B: 'H',
-  // Trailing space keeps the same width as the original two-character "B♭".
-  'B♭': 'B ',
-  'B♭m': 'Bm ',
-};
+/**
+ * Chordastic uses English chord names; Slovak notation uses H for B and B for B♭.
+ * Applies to every root in the entry, so B7 → H7, B♭sus2 → Bsus2 and Bm/A → Hm/A.
+ */
+const ENGLISH_B = /B(♭|b)?/g;
 
 const TITLE_MARK = "<span class='title_Chordastic'>";
 const INFO_MARK = "<span class='info_Chordastic'>";
@@ -33,14 +30,7 @@ function stripTags(s: string): string {
 }
 
 export function toSlovakChord(chord: string): string {
-  if (chord.includes('/')) {
-    // Slash chord, e.g. Bm/A: translate both parts and move any padding to the end.
-    const [root, bass] = chord.split('/');
-    const joined = `${toSlovakChord(root)}/${toSlovakChord(bass)}`;
-    const spaces = (joined.match(/ /g) ?? []).length;
-    return joined.replace(/ /g, '') + ' '.repeat(spaces);
-  }
-  return CHORD_NAMES[chord] ?? chord;
+  return chord.replace(ENGLISH_B, (_, flat?: string) => (flat ? 'B' : 'H'));
 }
 
 /** Turns one Chordastic chord line (spaces + chord spans) into chords at their columns. */

@@ -1,10 +1,11 @@
-import { IonContent, IonIcon, IonItemOption, IonItemOptions, IonItemSliding, IonList, IonPage, IonReorder, IonReorderGroup, type ReorderEndCustomEvent } from '@ionic/react';
-import { removeCircleOutline } from 'ionicons/icons';
-import { useMemo, useRef } from 'react';
+import { IonButton, IonContent, IonIcon, IonItemOption, IonItemOptions, IonItemSliding, IonList, IonPage, IonReorder, IonReorderGroup, type ReorderEndCustomEvent } from '@ionic/react';
+import { easelOutline, removeCircleOutline } from 'ionicons/icons';
+import { useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { updatePlaylist } from '../api';
 import { LoadingOrNotFound } from '../components/NotFound';
 import { PageHeader } from '../components/PageHeader';
+import { Projector } from '../components/Projector';
 import { SongListItem } from '../components/SongList';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
@@ -19,6 +20,7 @@ export default function PlaylistDetail() {
   const notify = useNotify();
   const confirm = useConfirm();
   const listRef = useRef<HTMLIonListElement>(null);
+  const [projectorOpen, setProjectorOpen] = useState(false);
   const playlist = playlistById.get(id);
 
   // In playlist order; ids of songs that no longer exist are skipped.
@@ -61,6 +63,13 @@ export default function PlaylistDetail() {
     <IonPage>
       <PageHeader
         backHref="/playlists"
+        end={
+          songs.length > 0 && (
+            <IonButton onClick={() => setProjectorOpen(true)} aria-label="Projektor">
+              <IonIcon slot="icon-only" icon={easelOutline} />
+            </IonButton>
+          )
+        }
         title={
           <div className="two-line-title">
             <span>{playlist.name}</span>
@@ -68,6 +77,7 @@ export default function PlaylistDetail() {
           </div>
         }
       />
+      {projectorOpen && <Projector songs={songs} onClose={() => setProjectorOpen(false)} />}
       <IonContent>
         {songs.length === 0 && (
           <p className="empty-text">

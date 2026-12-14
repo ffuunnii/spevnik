@@ -21,9 +21,13 @@ describe('chordastic', () => {
   it('translates chord names to Slovak notation', () => {
     expect(toSlovakChord('Bm')).toBe('Hm');
     expect(toSlovakChord('B')).toBe('H');
-    expect(toSlovakChord('B♭')).toBe('B ');
+    expect(toSlovakChord('B♭')).toBe('B');
+    expect(toSlovakChord('B7')).toBe('H7');
+    expect(toSlovakChord('Bsus2')).toBe('Hsus2');
+    expect(toSlovakChord('B♭sus4')).toBe('Bsus4');
     expect(toSlovakChord('Bm/A')).toBe('Hm/A');
-    expect(toSlovakChord('B♭/F')).toBe('B/F ');
+    expect(toSlovakChord('B♭/F')).toBe('B/F');
+    expect(toSlovakChord('D/B')).toBe('D/H');
     expect(toSlovakChord('Am7')).toBe('Am7');
   });
 
@@ -122,5 +126,77 @@ describe('search terms', () => {
     expect(matchesAll(title, searchTerms('bozi baranok'))).toBe(true);
     expect(matchesAll(title, searchTerms('baranok svaty'))).toBe(false);
     expect(searchTerms('   ')).toEqual([]);
+  });
+});
+
+describe('transpose', async () => {
+  const { transposeChord, formatSemitones } = await import('./transpose');
+  it.each([
+    ['D/F#', 2, 'E/G#'],
+    ['Hm', 1, 'Cm'],
+    ['H', 1, 'C'],
+    ['B ', 2, 'C '],
+    ['A', 1, 'B'],
+    ['A', -1, 'G#'],
+    ['Es', 2, 'F'],
+    ['Es', 1, 'E'],
+    ['As', 1, 'A'],
+    ['Fis', 1, 'G'],
+    ['Fis', 2, 'As'],
+    ['fis', 1, 'g'],
+    ['h4', 1, 'c4'],
+    ['e', -1, 'd#'],
+    ['Asus4', 2, 'Hsus4'],
+    ['Esus4/G#', 1, 'Fsus4/A'],
+    ['E♭dim', 1, 'Edim'],
+    ['E♭m/D♭', 2, 'Fm/E♭'],
+    ['B♭sus2', 2, 'Csus2'],
+    ['Cadd4C', 2, 'Dadd4D'],
+    ['DmC', 2, 'EmD'],
+    ['C9 (simile)', -1, 'H9 (simile)'],
+    ['F#m7b5', 1, 'Gm7b5'],
+    ['Bm_maj7', 1, 'Hm_maj7'],
+    ['G', 12, 'G'],
+    ['G', 0, 'G'],
+  ])('%s %i → %s', (chord, semitones, expected) => {
+    expect(transposeChord(chord, semitones)).toBe(expected);
+  });
+
+  it('formats the offset', () => {
+    expect(formatSemitones(2)).toBe('+2');
+    expect(formatSemitones(-3)).toBe('−3');
+    expect(formatSemitones(0)).toBe('');
+  });
+});
+
+describe('projector slides', async () => {
+  const { buildSlides } = await import('./projector');
+  const song = (id: number, texts: string[]) => ({
+    id, name: 'P' + id, category_id: 1, subcategory_id: null,
+    content: texts.map((text) => ({ text, chords: [] })),
+  });
+
+  it('splits songs into stanzas at empty lines and trims indentation', () => {
+    const slides = buildSlides([song(1, ['  a', 'b', '', '', 'c', '  ']), song(2, ['x'])]);
+    expect(slides.map((s) => [s.songId, s.part, s.parts, s.lines])).toEqual([
+      [1, 1, 2, ['a', 'b']],
+      [1, 2, 2, ['c']],
+      [2, 1, 1, ['x']],
+    ]);
+  });
+
+  it('uses only double gaps as stanza breaks when lines are single-spaced', () => {
+    const slides = buildSlides([song(1, ['a', '', 'b', '', '', 'c', '', 'd', '', 'e'])]);
+    expect(slides.map((s) => s.lines)).toEqual([['a', 'b'], ['c', 'd', 'e']]);
+  });
+
+  it('shows double-spaced songs without stanzas as running text, 4 lines per slide', () => {
+    const slides = buildSlides([song(1, ['a', '', 'b', '', 'c', '', 'd', '', 'e', '', 'f', '', 'g', '', 'h'])]);
+    expect(slides.map((s) => s.lines)).toEqual([['a', 'b', 'c', 'd'], ['e', 'f', 'g', 'h']]);
+  });
+
+  it('splits very long stanzas into readable chunks', () => {
+    const slides = buildSlides([song(1, Array.from({ length: 12 }, (_, i) => 'l' + i))]);
+    expect(slides.map((s) => s.lines.length)).toEqual([6, 6]);
   });
 });
