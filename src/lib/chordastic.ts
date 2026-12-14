@@ -13,6 +13,8 @@ const END_MARK = 'Created by Chordastic Software';
 /** Lines after the info span that belong to the song header. */
 const HEADER_LINES = 4;
 
+const ZERO_WIDTH = /[​-‍﻿]/g;
+
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
 function decodeEntities(s: string): string {
@@ -46,7 +48,11 @@ export interface ParsedSong {
 
 /** Parses an HTML song exported from Chordastic. Throws a Slovak message for unusable files. */
 export function parseChordastic(html: string): ParsedSong {
-  const lines = html.split('\n').map((l) => l.replace(/\r/g, ''));
+  // Chordastic puts invisible zero-width joiners into words ("K‍‍aždý"); they break search and copying.
+  const lines = html
+    .replace(ZERO_WIDTH, '')
+    .split('\n')
+    .map((l) => l.replace(/\r/g, ''));
 
   const titleLine = lines.find((l) => l.includes(TITLE_MARK));
   const end = lines.findIndex((l) => l.includes(END_MARK));

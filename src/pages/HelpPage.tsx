@@ -212,24 +212,148 @@ export default function HelpPage() {
             </p>
           </Section>
 
-          <Section value="add-song" title="Pridanie novej piesne">
+          <Section value="add-song" title="Pridanie novej piesne – podrobný návod (Chordastic)">
+            <p>
+              Piesne s akordmi sa do spevníka nepíšu priamo. Pripravíte ich v programe <strong>Chordastic</strong>{' '}
+              na počítači, uložíte ako HTML súbor a ten nahráte do spevníka. Program sa postará o to, aby akordy
+              sedeli presne nad správnou slabikou.
+            </p>
+
+            <h3 className="help-step">1. Stiahnite a nainštalujte Chordastic</h3>
             <ol>
               <li>
-                V programe <strong>Chordastic</strong> otvorte pieseň a vyexportujte ju ako <strong>HTML</strong>.
+                Otvorte stránku{' '}
+                <a href="https://www.chordastic.com" target="_blank" rel="noopener noreferrer">
+                  www.chordastic.com
+                </a>{' '}
+                a kliknite na <em>Download</em>. Program je pre <strong>Windows</strong>.
+              </li>
+              <li>Spustite stiahnutý inštalátor a postupujte podľa pokynov (stačí stále klikať na Ďalej).</li>
+              <li>Program spustíte z ponuky Štart, ikona sa volá Chordastic.</li>
+            </ol>
+            <p className="help-note">
+              Bezplatná verzia programu dovolí mať v jeho databáze najviac 25 piesní. To nevadí: pieseň, ktorú už
+              máte vyexportovanú a nahratú v spevníku, môžete z Chordasticu vymazať a urobiť miesto pre ďalšie.
+            </p>
+
+            <h3 className="help-step">2. Napíšte pieseň</h3>
+            <ol>
+              <li>
+                V programe zvoľte <em>New Song…</em> (Nová pieseň). Vyplňte <strong>Title</strong> (názov) – bez
+                neho sa pieseň nedá uložiť. Polia Artist, Composer a Writer môžete nechať prázdne.
               </li>
               <li>
-                V spevníku na karte Piesne kliknite na okrúhle tlačidlo <Icon icon={addOutline} /> vpravo dole.
+                Napíšte alebo vložte text piesne. Ak text už máte inde (web, Word), skopírujte ho a použite{' '}
+                <em>Paste From ClipBoard</em>.
               </li>
-              <li>Vyberte HTML súbor. Názov piesne sa vyplní automaticky, môžete ho upraviť.</li>
-              <li>Vyberte kategóriu, prípadne podkategóriu.</li>
               <li>
-                Kliknite na <em>Pridať pieseň</em>. Otvorí sa hotová pieseň, kde si ju môžete skontrolovať.
+                Čísla slôh píšte priamo do textu, napr. <code>1.</code>, <code>2.</code>, a refrén označte{' '}
+                <code>R:</code> alebo <code>Ref.:</code> na začiatku riadku.
+              </li>
+              <li>
+                <strong>Medzi slohami nechajte prázdny riadok.</strong> Medzi väčšími časťami (napr. slohou a
+                refrénom) môžete nechať dva prázdne riadky – projektor ich potom zobrazí na samostatných
+                snímkach.
+              </li>
+              <li>
+                Akordy pridávajte nad konkrétnu slabiku, ku ktorej patria. Akord píšte v{' '}
+                <strong>anglickom značení</strong>, ako ho ponúka Chordastic (B, Bm, B7…). Pri nahratí do spevníka
+                sa automaticky prepíše na slovenské: B → H, Bm → Hm, B♭ → B.
+              </li>
+              <li>
+                Ak sa refrén opakuje, zapnite v nastaveniach{' '}
+                <em>Automatic add chords when lyrics lines are the same</em> – rovnaké riadky dostanú akordy
+                automaticky.
+              </li>
+              <li>
+                Pieseň nastavte v tónine, v ktorej ju bežne spievate. Netreba robiť viac verzií – každý si ju v
+                spevníku vie transponovať sám.
               </li>
             </ol>
-            <p>
-              Akordy sa automaticky prepíšu do slovenského značenia: anglické B sa zmení na H (B7 → H7, Bm → Hm)
-              a anglické B♭ na slovenské B.
+
+            <h3 className="help-step">3. Uložte pieseň ako HTML</h3>
+            <ol>
+              <li>
+                Zvoľte <em>Export Song</em> → <em>Export as…</em> → <strong>Save song as HTML</strong>. Program
+                pred exportom pieseň sám uloží.
+              </li>
+              <li>
+                Súbor pomenujte podľa názvu piesne, napr. <code>Ako jeleň.html</code>.
+              </li>
+              <li>
+                Ukladajte ho do priečinka s piesňami <strong>podľa kategórie</strong> (napr.{' '}
+                <code>adventné</code>, <code>vianočné</code>, <code>žalmy</code>…). Tieto súbory si nechajte – budete ich potrebovať, ak
+                bude treba pieseň neskôr opraviť.
+              </li>
+            </ol>
+            <p className="help-note">
+              Nevyberajte <em>Save song as Text</em> ani <em>chordPro</em> – spevník vie načítať iba HTML z
+              Chordasticu. HTML súbor ani neotvárajte a neukladajte vo Worde či Google Dokumentoch, zmenil by sa
+              jeho formát.
             </p>
+
+            <h3 className="help-step">4. Nahrajte pieseň do spevníka</h3>
+            <ol>
+              <li>
+                Prihláste sa (karta <Icon icon={logInOutline} /> <strong>Prihlásiť</strong>).
+              </li>
+              <li>
+                Na karte <Icon icon={musicalNotesOutline} /> <strong>Piesne</strong> kliknite na okrúhle tlačidlo{' '}
+                <Icon icon={addOutline} /> vpravo dole.
+              </li>
+              <li>
+                Kliknite na výber súboru a nájdite uložený HTML súbor. Názov piesne sa vyplní automaticky – môžete
+                ho upraviť (napr. doplniť začiatok textu do zátvorky, ak existuje viac piesní s rovnakým názvom).
+              </li>
+              <li>Vyberte kategóriu a ak ich má, aj podkategóriu.</li>
+              <li>
+                Kliknite na <em>Pridať pieseň</em>. Spevník otvorí hotovú pieseň.
+              </li>
+            </ol>
+            <p>Nahrávať môžete aj z mobilu, ak máte HTML súbor uložený v telefóne (napr. poslaný e-mailom).</p>
+
+            <h3 className="help-step">5. Skontrolujte výsledok</h3>
+            <ul>
+              <li>Sedia akordy nad správnymi slabikami? Prečítajte aspoň prvú slohu a refrén.</li>
+              <li>
+                Vyskúšajte <Icon icon={optionsOutline} /> <strong>Zobrazenie</strong> → transpozíciu a{' '}
+                <Icon icon={easelOutline} /> projektor, či sa slohy delia rozumne.
+              </li>
+              <li>
+                <strong>Treba niečo opraviť?</strong> Opravte pieseň v Chordasticu, znova ju vyexportujte do HTML
+                (môžete prepísať pôvodný súbor), v spevníku otvorte pieseň, kliknite na{' '}
+                <Icon icon={createOutline} /> <strong>Upraviť</strong> a vyberte nový súbor. Nahrávky, noty a
+                zaradenie v playlistoch zostanú zachované. Pieseň nemažte a nepridávajte nanovo – stratili by ste
+                ich.
+              </li>
+            </ul>
+
+            <h3 className="help-step">6. Doplňte nahrávky a noty (nepovinné)</h3>
+            <p>
+              Pod textom piesne môžete pridať nahrávky jednotlivých hlasov alebo noty – pozri časť{' '}
+              <em>Nahrávky a noty</em> nižšie.
+            </p>
+
+            <h3 className="help-step">7. Keď niečo nejde</h3>
+            <ul>
+              <li>
+                <strong>„Súbor nevyzerá ako HTML export z programu Chordastic.“</strong> Súbor bol uložený ako text
+                alebo chordPro, alebo bol otvorený a znova uložený v inom programe (Word, Google Dokumenty). Otvorte
+                pieseň v Chordasticu a vyexportujte ju znova cez <em>Save song as HTML</em>.
+              </li>
+              <li>
+                <strong>Akordy sú posunuté.</strong> V texte boli tabulátory alebo viacnásobné medzery skopírované z
+                webu. V Chordasticu ich nahraďte obyčajnými medzerami a akordy umiestnite znova.
+              </li>
+              <li>
+                <strong>Súbory .docx</strong> (Word) sa ako pieseň nahrať nedajú. Môžete ich však pridať k piesni
+                ako <em>noty</em>.
+              </li>
+              <li>
+                <strong>Chordastic nedovolí pridať ďalšiu pieseň</strong> – narazili ste na limit 25 piesní (pozri
+                bod 1).
+              </li>
+            </ul>
           </Section>
 
           <Section value="edit-song" title="Úprava a vymazanie piesne">

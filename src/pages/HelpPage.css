@@ -38,3 +38,20 @@
   color: var(--ion-color-medium);
   font-size: 0.9rem;
 }
+
+.help-step {
+  margin: 20px 0 4px;
+  font-size: 1.05rem;
+}
+
+.help-note {
+  padding: 8px 12px;
+  border-left: 3px solid var(--ion-color-warning);
+  background: var(--ion-color-light);
+  border-radius: 4px;
+}
+
+.help-content code {
+  font-family: var(--song-font, monospace);
+  font-size: 0.95em;
+}

@@ -57,6 +57,22 @@ describe('chordastic', () => {
     ]);
   });
 
+  it('removes invisible zero-width characters from title and lyrics', () => {
+    const html = [
+      "<span class='title_Chordastic'>Cesta​ domov</span>",
+      "<span class='info_Chordastic'>info</span>",
+      'h1',
+      'h2',
+      'h3',
+      '   ' + span('E'),
+      '1. K‍‍aždý pútnik﻿',
+      'Created by Chordastic Software',
+    ].join('\n');
+    const song = parseChordastic(html);
+    expect(song.name).toBe('Cesta domov');
+    expect(song.content).toEqual([{ chords: [{ chord: 'E', pos: 3 }], text: '1. Každý pútnik' }]);
+  });
+
   it('rejects files that are not Chordastic exports', () => {
     expect(() => parseChordastic('<html>hello</html>')).toThrow(/Chordastic/);
   });
