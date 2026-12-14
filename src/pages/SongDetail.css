@@ -1,109 +1,64 @@
-.spinner-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-.spinner-wrapper ion-spinner {
-    transform: scale(2.5); /* Increase the scale to make the dots bigger */
+.song-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100%;
+  border-left: 5px solid var(--ion-color-medium);
+  padding-bottom: 88px; /* room for the chords button */
 }
 
-.chords {
-    font-weight: bold;
+.song-text {
+  padding: 16px 8px 8px;
+  white-space: pre;
+  font-family: var(--song-font);
+  line-height: 1.25;
 }
 
-.line {
-    font-family: 'Inconsolata', monospace;
+.song-text .chords {
+  font-weight: bold;
+  color: var(--ion-color-primary-shade);
 }
 
-.sb-song {
-    white-space: pre;
+.song-text.hide-chords .chords {
+  display: none;
 }
 
-ion-card-title {
-    font-size: 1.2rem;
+.attachments {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-ion-item.music-sheets,
-ion-item.recording {
-    flex-direction: row;
-    --inner-border-width: 0;
-    --border-width: 0;
-    --border-color: transparent;
-    --ion-item-border-color: transparent;
-    border: none !important;
-    box-shadow: none !important;
+.attachments ion-list {
+  width: 100%;
+  background: transparent;
 }
 
-ion-item.recording {
-    margin-top: 10px;
-    margin-bottom: 10px;
+.attachments ion-item {
+  --background: transparent;
 }
 
-ion-item.recording audio {
-    margin: 0 10px;
+.attachments .recording {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  white-space: normal;
 }
 
-.recording-cont {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-.recording-cont span:first-of-type {
-    margin-bottom: 5px;
-}
-
-.recording-cont span {
-    display: flex;
-}
-
-.add-to-playlists .playlist-card ion-card-header {
-    padding-right: 0px;
-}
-  
-.add-to-playlists .playlist-card ion-card-title {
-    margin-right: 10px;
-}
-  
-.add-to-playlists .playlist-card ion-card-subtitle {
-    margin-right: 10px;
-}
-
-ion-reorder-group.recordings,
-ion-reorder-group.sheets {
-    width: 100%;
-    max-width: 445px;
-}
-  
-ion-label.center-label {
-    text-align: center;
-}
-
-.music-sheets-add-btn {
-    margin: 20px;
-}
-
-@media (max-width: 600px) { /* Adjust 600px as needed for your small screen breakpoint */
-    ion-reorder {
-      --ion-margin-inline-end: 4px; /* Adjust the end margin for small screens */
-      margin-inline-end: 4px !important;
-    }
-
-    ion-item.recording audio {
-        margin: 0px;
-        max-width: 250px;
-    }
+.attachments audio {
+  width: 100%;
+  max-width: 320px;
 }
 
 @media print {
-    .xc {
-        border-left: none;
-    }
+  .song-page {
+    border-left: none;
+  }
+
+  .attachments {
+    display: none;
+  }
 }

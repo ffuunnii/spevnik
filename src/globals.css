@@ -1,4 +1,97 @@
-ion-toast {
+/* Shared styles used by several pages and components. */
+
+.page-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.page-spinner ion-spinner {
+  transform: scale(2.5);
+}
+
+.empty-text {
+  padding: 16px;
+  color: var(--ion-color-medium);
+  text-align: center;
+}
+
+.error-text {
+  color: var(--ion-color-danger);
+}
+
+.alert-button-danger {
+  color: var(--ion-color-danger) !important;
+}
+
+/* Song row with a coloured category stripe. */
+ion-item.song-item {
+  border-left: 10px solid var(--ion-color-medium);
+}
+
+/* Category and subcategory tiles keep dark text on their pastel colours in both themes. */
+ion-card.category-card ion-card-title {
+  color: #222428;
+  font-size: 1.2rem;
+}
+
+/* Playlist cards */
+ion-card.playlist-card {
   position: relative;
-  margin-bottom: 50px;
+}
+
+ion-card.playlist-card ion-card-header {
+  padding-right: 56px;
+}
+
+ion-card.playlist-card ion-card-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.2rem;
+}
+
+ion-card.playlist-card .playlist-card-action {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  font-size: 24px;
+}
+
+ion-card.playlist-card.past {
+  opacity: 0.5;
+}
+
+ion-card.playlist-card.today {
+  --background: var(--today-background);
+}
+
+ion-card.playlist-card.today ion-card-title,
+ion-card.playlist-card.today ion-card-subtitle {
+  font-weight: 800;
+}
+
+.two-line-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.two-line-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.two-line-title small {
+  font-weight: normal;
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}
+
+.form-hint {
+  display: block;
+  margin: 8px 0;
+  font-size: 0.85rem;
 }

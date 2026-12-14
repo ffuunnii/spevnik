@@ -1,7 +1,1 @@
-{
-  "name": "spevnik",
-  "integrations": {
-    "capacitor": {}
-  },
-  "type": "react"
-}
+{ "name": "spevnik", "type": "react" }

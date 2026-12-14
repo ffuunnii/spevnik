@@ -1,0 +1,40 @@
+.help-page {
+  --padding-bottom: 24px;
+}
+
+.help-intro {
+  padding: 8px 16px 0;
+}
+
+.help-intro h1 {
+  font-size: 1.4rem;
+}
+
+.help-group {
+  padding: 16px 16px 4px;
+  margin: 0;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ion-color-medium);
+}
+
+.help-content {
+  padding: 4px 16px 12px;
+  line-height: 1.5;
+}
+
+.help-content li {
+  margin-bottom: 4px;
+}
+
+.inline-icon {
+  vertical-align: -3px;
+  font-size: 1.1em;
+}
+
+.help-footer {
+  padding: 16px;
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
