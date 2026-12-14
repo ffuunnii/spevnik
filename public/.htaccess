@@ -9,6 +9,8 @@
 </IfModule>
 
 # Always fetch a fresh service worker and index so updates arrive
+<IfModule mod_headers.c>
 <FilesMatch "^(sw\.js|index\.html|registerSW\.js)$">
   Header set Cache-Control "no-cache"
 </FilesMatch>
+</IfModule>
