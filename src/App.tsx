@@ -37,6 +37,9 @@ import '@ionic/react/css/display.css';
 
 /* Theme variables */
 import './theme/variables.css';
+
+import './globals.css';
+
 import SongDetail from './pages/SongDetail';
 import Category from './pages/Category';
 import Subcategory from './pages/Subcategory';
@@ -55,6 +58,7 @@ const App: React.FC = () => {
   const [songs, setSongs] = useState<Array<any>>();
   const [playlists, setPlaylists] = useState<Array<any>>();
   const [recordings, setRecordings] = useState<Array<any>>();
+  const [sheets, setSheets] = useState<Array<any>>();
   const [loggedIn, setLoggedIn] = useLocalStorage('loggedIn', false);
   const [focusMode] = useLocalStorage('focusMode', false);
 
@@ -108,6 +112,15 @@ const App: React.FC = () => {
       .catch((error: any)=>{
         
       })
+    API.get("/get?tablename=sheets")
+      .then((res: { status: number; data: Array<any> }) => {
+          if (res.status === 200) {
+            setSheets(res.data);
+          }
+      })
+      .catch((error: any)=>{
+        
+      })
   }, []);
 
   return (
@@ -140,7 +153,7 @@ const App: React.FC = () => {
               <Playlistadd />
             </Route>
             <Route path="/songs/:id">
-              <SongDetail categories={categories} songs={songs} playlists={playlists} recordings={recordings} />
+              <SongDetail categories={categories} songs={songs} playlists={playlists} recordings={recordings} sheets={sheets} />
             </Route>
             <Route path="/categories/:id">
               <Category categories={categories} subcategories={subcategories} songs={songs} />

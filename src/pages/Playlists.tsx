@@ -90,7 +90,7 @@ const Playlists: React.FC<PlaylistsProps> = ({history, location, playlists}) => 
                   <IonCardHeader>
                     <IonCardTitle>{playlist.name}</IonCardTitle>
                     <IonCardSubtitle>{DateTime.fromISO(playlist.date, {zone: 'utc'}).toFormat('d. M. yyyy - HH:mm')}</IonCardSubtitle>
-                    <IonIcon icon={trashOutline} onClick={(e) => {confirmDelete(e, playlist)}}></IonIcon>
+                    {loggedIn && <IonIcon icon={trashOutline} onClick={(e) => {confirmDelete(e, playlist)}}></IonIcon>}
                   </IonCardHeader>
                 </IonCard>
               );

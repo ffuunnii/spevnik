@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonItem, IonList, IonSelect, IonSelectOption, IonButton, IonInput } from '@ionic/react';
+import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonItem, IonList, IonSelect, IonSelectOption, IonButton, IonInput, IonToast } from '@ionic/react';
 import { RouteComponentProps, withRouter } from 'react-router';
 import API from '../api';
+import './SongAdd.css';
 
 const chordMapping: { [key: string]: string; } = {
     "Bm": "Hm",
@@ -23,6 +24,8 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
     const [selectedCategory, setSelectedCategory] = useState<any>(null);
     const [selectedSubcategory, setSelectedSubcategory] = useState<any>(null);
     const [subcategoriesFiltered, setSubcategoriesFiltered] = useState<Array<any>>();
+    const [showToastError, setShowToastError] = useState(false);
+    const [toastErrorMessage, setToastErrorMessage] = useState<string>("");
 
     useEffect(() => {
         if(categories && categories.length !== 0) {
@@ -85,6 +88,7 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
                 }
             }
             contentString = contentString.replace(/,\s*$/, "");
+            // sanitize the string - remove everything that can cause error in JSON.parse eg. tabulators, ...?
             contentString += `]`;
             setSong({
                 ...song,
@@ -174,6 +178,11 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
                   
                 })
             } else {
+                if (!song.content) {
+                    setShowToastError(true);
+                    setToastErrorMessage("Vyberte HTML súbor s pesničkou");
+                    return;
+                }
                 API.post("/add/song", song)
                 .then((res: any) => {
                    if (res.status === 200) {
@@ -225,9 +234,10 @@ const Songadd: React.FC<SongaddProps> = ({history, location, categories, subcate
                         </IonSelect>
                     </IonItem> }
                 </IonList>
-                <div style={{padding: "10px"}}><input type="file" onChange={(e) => showFile(e)} /></div>
-                <IonButton onClick={() => { addSong() }}>{`${editing ? 'Upraviť pieseň' : 'Pridať pieseň'}`}</IonButton>
+                <div style={{padding: "40px"}}><input type="file" onChange={(e) => showFile(e)} /></div>
+                <IonButton style={{margin: "20px"}} shape='round' expand="full" onClick={() => { addSong() }}>{`${editing ? 'Upraviť pieseň' : 'Pridať pieseň'}`}</IonButton>
             </IonContent>
+            <IonToast isOpen={showToastError} onDidDismiss={() => setShowToastError(false)} message={toastErrorMessage} duration={2000} />
         </IonPage>
     );
 };

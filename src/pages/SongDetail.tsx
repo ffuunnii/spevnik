@@ -1,6 +1,6 @@
-import { IonContent, IonPage, IonAlert, IonFab, IonFabButton,  IonToast, IonIcon, IonLabel, IonButtons, IonInput, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle, IonProgressBar, IonReorderGroup, IonItem, IonReorder, IonSpinner } from '@ionic/react';
+import { IonContent, IonPage, IonAlert, IonFab, IonFabButton, IonToast, IonIcon, IonLabel, IonButtons, IonInput, IonButton, IonModal, IonHeader, IonToolbar, IonTitle, IonCardTitle, IonCard, IonCardHeader,IonCardSubtitle, IonProgressBar, IonReorderGroup, IonItem, IonReorder, IonSpinner } from '@ionic/react';
 import { ItemReorderEventDetail, OverlayEventDetail } from '@ionic/core/components';
-import { addOutline, musicalNote, pencil, trash, trashOutline } from 'ionicons/icons';
+import { addOutline, musicalNote, musicalNotesOutline, pencil, trash, trashOutline } from 'ionicons/icons';
 import React, { useEffect, useState, useRef } from 'react';
 import { RouteComponentProps, withRouter } from 'react-router';
 import './SongDetail.css';
@@ -15,6 +15,7 @@ interface SongDetailProps extends RouteComponentProps {
     songs?: any;
     playlists?: any;
     recordings?: any;
+    sheets?: any;
 }
 
 interface RecordingData {
@@ -23,12 +24,21 @@ interface RecordingData {
     song_ID?: number;
 }
 
-const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, songs, playlists, recordings}) => {
+interface SheetData {
+    name: string;
+    sheetMedia: File | null;
+    song_ID?: number;
+}
+
+const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, songs, playlists, recordings, sheets}) => {
     const [song, setSong] = useState<any>(null);
     const [showAlertDeleteSong, setShowAlertDeleteSong] = useState(false);
     const [showAlertDeleteRecording, setShowAlertDeleteRecording] = useState(false);
+    const [showAlertDeleteMusicSheet, setShowAlertDeleteMusicSheet] = useState(false);
     const [selectedRecording, setSelectedRecording] : any = useState(null);
+    const [selectedMusicSheet, setSelectedMusicSheet] : any = useState(null);
     const [toastRecordingMessage, setToastRecordingMessage] = useState<string>("");
+    const [toastMusicSheetMessage, setToastMusicSheetMessage] = useState<string>("");
     const [chordView, setChordView] = useState('block');
     const [uploading, setUploading] = useState(false);
     const modal = useRef<HTMLIonModalElement>(null);
@@ -37,11 +47,17 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
     const [recordingFile, setRecordingFile] = useState<any>(null);
     const [showToastRecording, setShowToastRecording] = useState(false);
     const [showToastPlaylist, setShowToastPlaylist] = useState(false);
+    const modalMusicSheets = useRef<HTMLIonModalElement>(null);
+    const [musicSheetsName, setMusicSheetsName] = useState<string>("");
+    const [musicSheetsFile, setMusicSheetsFile] = useState<any>(null);
+    const [showToastMusicSheets, setShowToastMusicSheets] = useState(false);
     const [loggedIn] = useLocalStorage('loggedIn', false);
     const [focusMode, setFocusMode] = useLocalStorage('focusMode', false);
-    const [formValues, setFormValues] = useState<RecordingData>({name: "", recordingMedia: null});
+    const [formValuesRecording, setFormValuesRecording] = useState<RecordingData>({name: "", recordingMedia: null});
+    const [formValuesMusicSheet, setFormValuesMusicSheet] = useState<SheetData>({name: "", sheetMedia: null});
 
-    const { isSuccess, uploadForm, progress } = useUploadForm(process.env.REACT_APP_SONGBOOK_API + "/add/recording");
+    const { isSuccess: isSuccessRecording, uploadForm: uploadFormRecording, progress: progressRecording } = useUploadForm(process.env.REACT_APP_SONGBOOK_API + "/add/recording");
+    const { isSuccess: isSuccessMusicSheet, uploadForm: uploadFormMusicSheet, progress: progressMusicSheet } = useUploadForm(process.env.REACT_APP_SONGBOOK_API + "/add?type=sheet");
 
     const maxLineLength = 36;
     const timerRef : any = useRef();
@@ -56,21 +72,38 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
         ).pop();
     }
 
-    const confirmDelete = (e: React.MouseEvent<HTMLIonIconElement, MouseEvent>, r: {id: number, name: string, pathtofile: string, song_id: number, user_id: number}) => {
+    const confirmDeleteRecording = (e: React.MouseEvent<HTMLIonIconElement, MouseEvent>, r: {id: number, name: string, pathtofile: string, song_id: number, user_id: number}) => {
         e.stopPropagation();
         setSelectedRecording(r);
         setShowAlertDeleteRecording(true);
     };
 
+    const confirmDeleteMusicSheet = (e: React.MouseEvent<HTMLIonIconElement, MouseEvent>, s: {id: number, name: string, pathtofile: string, song_id: number, user_id: number, sheet_order: number}) => {
+        e.stopPropagation();
+        setSelectedMusicSheet(s);
+        setShowAlertDeleteMusicSheet(true);
+    };
+
+
     useEffect(() => {
-        if (isSuccess) {
+        if (isSuccessRecording) {
             setToastRecordingMessage("Nahrávka bola úspešne pridaná k pesničke");
             setShowToastRecording(true);
             setTimeout(()=>{
                 window.location.reload();
             }, 1000)
         }
-    }, [isSuccess]);
+    }, [isSuccessRecording]);
+
+    useEffect(() => {
+        if (isSuccessMusicSheet) {
+            setToastMusicSheetMessage("Noty boli úspešne pridané k pesničke");
+            setShowToastMusicSheets(true);
+            setTimeout(()=>{
+                window.location.reload();
+            }, 1000)
+        }
+    }, [isSuccessMusicSheet]);
 
     useEffect(() => {
         let params : any = match.params;
@@ -163,7 +196,15 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
 
     const handleRecordingNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setRecordingName(event.target.value);
-        setFormValues((prevFormValues) => ({
+        setFormValuesRecording((prevFormValues) => ({
+          ...prevFormValues,
+          name: event.target.value,
+        }));
+    };
+
+    const handleMusicSheetNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setMusicSheetsName(event.target.value);
+        setFormValuesMusicSheet((prevFormValues) => ({
           ...prevFormValues,
           name: event.target.value,
         }));
@@ -184,13 +225,34 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
 
 
         setRecordingFile(event.target.files ? event.target.files[0] : null);
-        setFormValues((prevFormValues) => ({
+        setFormValuesRecording((prevFormValues) => ({
             ...prevFormValues,
             recordingMedia: event.target.files ? event.target.files[0] : null,
         }));
     }
 
-    function onWillDismiss(ev: CustomEvent<OverlayEventDetail>) {
+    const handleMusicSheetFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+
+        if (event.target.files && event.target.files[0]) {
+            const maxAllowedSize = 4.5 * 1024 * 1024;
+            if (event.target.files[0].size > maxAllowedSize) {
+                // Here you can ask your users to load correct file
+                event.target.value = '';
+                setToastMusicSheetMessage("Vybraný súbor je príliš veľký. Maximálna veľkosť je 4.5MB");
+                setShowToastMusicSheets(true);
+                return;
+            }
+        }
+
+
+        setMusicSheetsFile(event.target.files ? event.target.files[0] : null);
+        setFormValuesMusicSheet((prevFormValues) => ({
+            ...prevFormValues,
+            sheetMedia: event.target.files ? event.target.files[0] : null,
+        }));
+    }
+
+    function onWillDismissAddToPlaylist(ev: CustomEvent<OverlayEventDetail>) {
         if (ev.detail.role === 'confirm') {
             return;
         }
@@ -202,17 +264,37 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
             setRecordingFile(null);
             setRecordingName("");
             const formData = new FormData();
-            formData.append("name", formValues.name);
+            formData.append("name", formValuesRecording.name);
             formData.append("song_id", song.id);
             formData.append("user_id", "1");
             formData.append("recording_order", String(getCurrentRecordingOrder()));
-            formValues.recordingMedia && formData.append("file", formValues.recordingMedia);            
-            await uploadForm(formData);
+            formValuesRecording.recordingMedia && formData.append("file", formValuesRecording.recordingMedia);            
+            await uploadFormRecording(formData);
             modalRecording.current?.dismiss('confirm');
             return setUploading(false);
         } else {
             setToastRecordingMessage("Zadajte názov nahrávky a vyberte súbor");
             setShowToastRecording(true);
+        }
+    }
+
+    const confirmMusicSheets = async () => {
+        if (musicSheetsFile && musicSheetsName) {
+            setUploading(true);
+            setMusicSheetsFile(null);
+            setMusicSheetsName("");
+            const formData = new FormData();
+            formData.append("name", formValuesMusicSheet.name);
+            formData.append("song_id", song.id);
+            formData.append("user_id", "1");
+            formData.append("sheet_order", String(getCurrentMusicSheetOrder()));
+            formValuesMusicSheet.sheetMedia && formData.append("file", formValuesMusicSheet.sheetMedia);            
+            await uploadFormMusicSheet(formData);
+            modalMusicSheets.current?.dismiss('confirm');
+            return setUploading(false);
+        } else {
+            setToastMusicSheetMessage("Zadajte názov nôt a vyberte súbor");
+            setShowToastMusicSheets(true);
         }
     }
 
@@ -222,6 +304,22 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
             if (res.status === 200) {
                 setToastRecordingMessage("Nahrávka bola vymazaná");
                 setShowToastRecording(true);
+                setTimeout(()=>{
+                    window.location.reload();
+                }, 1000)
+            }
+        })
+        .catch((error: any)=>{
+          
+        })
+    }
+
+    const deleteMusicSheets = () => {
+        API.post("/delete/sheet", selectedMusicSheet)
+        .then((res: any) => {
+            if (res.status === 200) {
+                setToastMusicSheetMessage("Noty boli vymazané");
+                setShowToastMusicSheets(true);
                 setTimeout(()=>{
                     window.location.reload();
                 }, 1000)
@@ -245,6 +343,12 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
     }
 
     function onWillDismissRecording(ev: CustomEvent<OverlayEventDetail>) {
+        if (ev.detail.role === 'confirm') {
+            return;
+        }
+    }
+
+    function onWillDismissMusicSheets(ev: CustomEvent<OverlayEventDetail>) {
         if (ev.detail.role === 'confirm') {
             return;
         }
@@ -316,7 +420,16 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
         return maxRecordingOrder + 1;
     }
 
-    const handleReorder = (event: CustomEvent<ItemReorderEventDetail>) => {
+    const getCurrentMusicSheetOrder = () : number => {
+        const relatedSheets = sheets.filter((s: { song_id: any }) => s.song_id === song?.id);
+        const maxSheetOrder = relatedSheets.length > 0 
+            ? Math.max(...relatedSheets.map((r: { sheet_order: number; }) => r.sheet_order))
+            : 0;
+        console.log(maxSheetOrder + 1);
+        return maxSheetOrder + 1;
+    }
+
+    const handleReorderRecordings = (event: CustomEvent<ItemReorderEventDetail>) => {
         const fromIndex = event.detail.from;
         const toIndex = event.detail.to;
 
@@ -369,6 +482,59 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
         });
     };
 
+    const handleReorderSheets = (event: CustomEvent<ItemReorderEventDetail>) => {
+        const fromIndex = event.detail.from;
+        const toIndex = event.detail.to;
+
+        // Get only sheets related to the current song and sort by `sheet_order`
+        const relatedSheets = sheets
+            .filter((s: { song_id: any }) => s.song_id === song?.id)
+            .sort((a: any, b: any) => a.sheet_order - b.sheet_order);
+
+        // Adjust sheet_order based on drag direction
+        if (fromIndex < toIndex) {
+            // Dragging down: increment sheet_order for items between fromIndex and toIndex
+            relatedSheets[fromIndex].sheet_order = toIndex + 1;
+            for (let i = fromIndex + 1; i <= toIndex; i++) {
+                relatedSheets[i].sheet_order -= 1;
+            }
+        } else if (fromIndex > toIndex) {
+            // Dragging up: decrement sheet_order for items between toIndex and fromIndex
+            relatedSheets[fromIndex].sheet_order = toIndex + 1;
+            for (let i = toIndex; i < fromIndex; i++) {
+                relatedSheets[i].sheet_order += 1;
+            }
+        }
+        updateSheets(relatedSheets);
+
+        // Finish the reorder and position the item in the DOM based on
+        // where the gesture ended. This method can also be called directly
+        // by the reorder group
+        event.detail.complete();
+    };
+
+    const updateSheets = (relatedSheets: any) => {
+        Promise.all(
+            relatedSheets.map((sheet: any) =>
+                API.post("/update/sheet", sheet)
+                    .then((res) => {
+                        if (res.status === 200) {
+                            console.log(`Sheet ${sheet.id} updated successfully.`);
+                        }
+                    })
+                    .catch((error) => {
+                        console.error(`Error updating sheet ${sheet.id}:`, error);
+                    })
+            )
+        ).then(() => {
+            console.log("All sheets updated successfully.");
+            setToastMusicSheetMessage("Noty boli preusporiadané");
+            setShowToastMusicSheets(true);
+        }).catch((error) => {
+            console.error("Error in updating sheets:", error);
+        });
+    };
+
     const isToday = (date: string): boolean => {
         const givenDate = DateTime.fromISO(date);
         const today = DateTime.now();
@@ -404,10 +570,10 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                             );
                         })}
                     </div>
-                    <IonReorderGroup disabled={false} onIonItemReorder={handleReorder}>
+                    <IonReorderGroup className="recordings" disabled={false} onIonItemReorder={handleReorderRecordings}>
                         {song && recordings && recordings.length !== 0 && recordings.filter((r: { song_id: any; }) => r.song_id === song?.id).sort((a: any, b: any) => a.recording_order - b.recording_order).map((r: any) => {
                             return (
-                                <IonItem class="recording" key={r.id}>
+                                <IonItem className="recording" key={r.id}>
                                     <IonLabel>
                                         <div className="recording-cont">
                                             <span>{r.name}</span>
@@ -419,7 +585,7 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                                         </div>
                                     </IonLabel>                                    
                                     {loggedIn && <IonIcon icon={trashOutline} style={{cursor: "pointer", fontSize: "20px", height: "54px", verticalAlign: "top", marginLeft: "10px"}}
-                                        onClick={(e) => {confirmDelete(e, r)}}></IonIcon>}
+                                        onClick={(e) => {confirmDeleteRecording(e, r)}}></IonIcon>}
                                     
                                     {loggedIn && recordings.filter((r: { song_id: any; }) => r.song_id === song?.id).length > 1 && <IonReorder slot="start"></IonReorder>}
                                 </IonItem>
@@ -427,8 +593,29 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                             );
                         })}
                     </IonReorderGroup>
-                    {song && <IonButton style={{margin: `20px`}} id="open-modal-recording">Pridať nahrávku</IonButton>}
-                    <IonToast isOpen={showToastRecording} onDidDismiss={() => setShowToastRecording(false)} message={toastRecordingMessage} duration={1500} />
+                    {song && loggedIn && <IonButton style={{margin: `20px`}} id="open-modal-recording">Pridať nahrávku</IonButton>}
+                    <IonToast isOpen={showToastRecording} onDidDismiss={() => setShowToastRecording(false)} message={toastRecordingMessage} duration={1000} />
+                    <IonToast isOpen={showToastMusicSheets} onDidDismiss={() => setShowToastMusicSheets(false)} message={toastMusicSheetMessage} duration={1000} />
+                    {song && <IonModal ref={modalMusicSheets} trigger="open-modal-music-sheets" onWillDismiss={(ev) => onWillDismissMusicSheets(ev)}>
+                        <IonHeader>
+                            <IonToolbar>
+                                <IonButtons slot="start">
+                                    <IonButton onClick={() => modalMusicSheets.current?.dismiss()}>Zrušiť</IonButton>
+                                </IonButtons>
+                                <IonTitle>Pridať noty</IonTitle>
+                                <IonButtons slot="end">
+                                    <IonButton strong={true} onClick={() => confirmMusicSheets()}>Hotovo</IonButton>
+                                </IonButtons>
+                            </IonToolbar>
+                        </IonHeader>
+                        <IonContent className="ion-padding">
+                            <IonLabel position="floating">Názov súboru</IonLabel>
+                            <IonInput value={musicSheetsName} placeholder="Názov, napríklad 'husle'" onIonChange={(event: any) => {handleMusicSheetNameChange(event)}}></IonInput>
+                            <div><label>Vybrať súbor:</label></div>
+                            <input type="file" onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleMusicSheetFileChange(event)} accept=".pdf,.docx,.doc" />
+                            {uploading && <IonProgressBar value={progressMusicSheet}></IonProgressBar>}
+                        </IonContent>
+                    </IonModal>}
                     {song && <IonModal ref={modalRecording} trigger="open-modal-recording" onWillDismiss={(ev) => onWillDismissRecording(ev)}>
                         <IonHeader>
                             <IonToolbar>
@@ -446,18 +633,40 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                             <IonInput value={recordingName} placeholder="Názov, napríklad hlas 1" onIonChange={(event: any) => {handleRecordingNameChange(event)}}></IonInput>
                             <div><label>Vybrať súbor:</label></div>
                             <input type="file" onChange={(event: React.ChangeEvent<HTMLInputElement>) => handleRecordingFileChange(event)} accept=".m4a,.mp3" />
-                            {uploading && <IonProgressBar value={progress}></IonProgressBar>}
+                            {uploading && <IonProgressBar value={progressRecording}></IonProgressBar>}
                         </IonContent>
                     </IonModal>}
+                    <IonReorderGroup className="sheets" disabled={false} onIonItemReorder={handleReorderSheets}>
+                        {song && sheets && sheets.length !== 0 && sheets.filter((s: { song_id: any; }) => s.song_id === song?.id).sort((a: any, b: any) => a.sheet_order - b.sheet_order).map((ms: any) => {
+                            return (
+                                <IonItem className="music-sheets" key={ms.id}>
+                                    
+                                    <IonLabel className="center-label">
+                                        <a target="_blank" href={ms.pathtofile}>{ms.name}</a>
+                                    </IonLabel>                 
+                                    {loggedIn && <IonIcon icon={trashOutline} style={{cursor: "pointer", fontSize: "20px", height: "54px", verticalAlign: "top", marginLeft: "10px"}}
+                                        onClick={(e) => {confirmDeleteMusicSheet(e, ms)}}></IonIcon>}
+                                    {/*loggedIn && sheets.filter((s: { song_id: any; }) => s.song_id === song?.id).length > 1 && <IonReorder slot="start"></IonReorder>*/}
+                                    <IonIcon aria-hidden="true" icon={musicalNotesOutline} slot="start"></IonIcon>
+                                </IonItem>
+                            );
+                        })}
+                    </IonReorderGroup>
+                    {song && loggedIn &&<IonButton class="music-sheets-add-btn" id="open-modal-music-sheets">Pridať noty</IonButton>}
                 </div>
                 
-                {song && <IonModal ref={modal} trigger="open-modal" onWillDismiss={(ev) => onWillDismiss(ev)}>
+                {song && <IonModal ref={modal} trigger="open-modal" onWillDismiss={(ev) => onWillDismissAddToPlaylist(ev)}>
                     <IonHeader>
                         <IonToolbar>
                             <IonTitle>Pridať do playlistu</IonTitle>                            
                         </IonToolbar>
                     </IonHeader>
                     <IonContent class="add-to-playlists" className="ion-padding">
+                        <IonCard button={true} href={`/playlistadd?songid=${song?.id}`}>
+                            <IonCardHeader>
+                                <IonCardTitle>Nový playlist</IonCardTitle>
+                            </IonCardHeader>
+                        </IonCard>
                         {playlists && playlists.sort((a: { date: string | number | Date; }, b: { date: string | number | Date; }) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((playlist: { id: number; name: string; date: string; song_ids: Array<any>; user_id: number}, i: React.Key | null | undefined) => {
                             return (
                                 <IonCard class="playlist-card" key={i} button={true} onClick={() => {addSongToPlaylist(playlist);}} className={`${dateInThePast(playlist.date) ? 'past' : ''} ${isToday(playlist.date) ? 'today' : ''}`}>
@@ -468,14 +677,9 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                                 </IonCard>
                             );
                         })}
-                        <IonCard button={true} href={`/playlistadd?songid=${song?.id}`}>
-                            <IonCardHeader>
-                                <IonCardTitle>Nový playlist</IonCardTitle>
-                            </IonCardHeader>
-                        </IonCard>
                     </IonContent>
                 </IonModal>}
-                <IonToast isOpen={showToastPlaylist} onDidDismiss={() => setShowToastPlaylist(false)} message="Pesnička bola pridaná do playlistu" duration={1500} />
+                <IonToast isOpen={showToastPlaylist} onDidDismiss={() => setShowToastPlaylist(false)} message="Pesnička bola pridaná do playlistu" duration={1000} />
                 {!focusMode && song && <IonFab slot="fixed" vertical="bottom" horizontal="end">
                     <IonFabButton onClick={() => {chordView === 'block' ? setChordView('none') : setChordView('block')}}>
                         <IonIcon icon={musicalNote} />
@@ -533,6 +737,26 @@ const SongDetail: React.FC<SongDetailProps> = ({match, history, categories, song
                         role: 'confirm',
                         handler: () => {
                             deleteRecording();
+                        },
+                      },]}
+                />
+                <IonAlert
+                    isOpen={showAlertDeleteMusicSheet}
+                    onDidDismiss={() => setShowAlertDeleteMusicSheet(false)}
+                    header="Potvrdiť vymazanie"
+                    message={`Naozaj chcete vymazať noty: ${selectedMusicSheet?.name}`}
+                    buttons={[{
+                        text: 'Zrušiť',
+                        role: 'cancel',
+                        handler: () => {
+                            setShowAlertDeleteMusicSheet(false);
+                        },
+                      },
+                      {
+                        text: 'OK',
+                        role: 'confirm',
+                        handler: () => {
+                            deleteMusicSheets();
                         },
                       },]}
                 />

@@ -7,6 +7,7 @@ import { format, parseISO } from 'date-fns';
 import API from '../api';
 import { useLocalStorage } from 'usehooks-ts';
 import { IonReorder, IonReorderGroup, ItemReorderEventDetail } from '@ionic/react';
+import { DateTime } from 'luxon';
 
 interface PlaylistDetailProps extends RouteComponentProps {
     categories?: any;
@@ -116,11 +117,11 @@ const PlaylistDetail: React.FC<PlaylistDetailProps> = ({match, categories, songs
         <IonPage>
             <IonHeader>
                 <IonToolbar>
-                    {playlist && <IonText style={{paddingLeft: '25px'}}>{playlist.name} - {format(parseISO(playlist.date), 'd. M. yyyy - HH:mm')}</IonText>}
+                    {playlist && <IonText style={{paddingLeft: '25px'}}>{playlist.name} - {DateTime.fromISO(playlist.date, {zone: 'utc'}).toFormat('d. M. yyyy - HH:mm')}</IonText>}
                 </IonToolbar>
             </IonHeader>
             <IonContent fullscreen>
-                <IonToast isOpen={showToastPlaylist} onDidDismiss={() => setShowToastPlaylist(false)} message="Poradie playlistu bolo upravené" duration={1500} />
+                <IonToast isOpen={showToastPlaylist} onDidDismiss={() => setShowToastPlaylist(false)} message="Poradie playlistu bolo upravené" duration={1000} />
                 <IonReorderGroup disabled={false} onIonItemReorder={handleReorder}>
                     {playlistSongs && playlistSongs.map((song: { id: any; category_id: any; name: boolean | null | undefined; }, i: React.Key) => {
                         return (

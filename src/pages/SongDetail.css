@@ -25,15 +25,24 @@
     white-space: pre;
 }
 
-ion-item {
+ion-card-title {
+    font-size: 1.2rem;
+}
+
+ion-item.music-sheets,
+ion-item.recording {
     flex-direction: row;
+    --inner-border-width: 0;
+    --border-width: 0;
+    --border-color: transparent;
+    --ion-item-border-color: transparent;
+    border: none !important;
+    box-shadow: none !important;
 }
 
 ion-item.recording {
     margin-top: 10px;
     margin-bottom: 10px;
-    --border-width: 0;
-    --border-color: white;
 }
 
 ion-item.recording audio {
@@ -67,6 +76,20 @@ ion-item.recording audio {
     margin-right: 10px;
 }
 
+ion-reorder-group.recordings,
+ion-reorder-group.sheets {
+    width: 100%;
+    max-width: 445px;
+}
+  
+ion-label.center-label {
+    text-align: center;
+}
+
+.music-sheets-add-btn {
+    margin: 20px;
+}
+
 @media (max-width: 600px) { /* Adjust 600px as needed for your small screen breakpoint */
     ion-reorder {
       --ion-margin-inline-end: 4px; /* Adjust the end margin for small screens */
@@ -83,4 +106,4 @@ ion-item.recording audio {
     .xc {
         border-left: none;
     }
- }
+}

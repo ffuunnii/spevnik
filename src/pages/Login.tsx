@@ -70,25 +70,25 @@ const Login: React.FC<LoginProps> = ({setUserData}) => {
       <IonContent fullscreen className="ion-text-center">
         <div className="xc">
           <IonGrid>
-          <IonRow>
-            <IonCol>
-              <IonAlert
-                  isOpen={iserror}
-                  onDidDismiss={() => setIserror(false)}
-                  header={"Error!"}
-                  message={message}
-                  buttons={["Dismiss"]}
-              />
-            </IonCol>
-          </IonRow>
-          <IonRow>
-            <IonCol>
-              <IonIcon
-                  style={{ fontSize: "70px", color: "#0040ff" }}
-                  icon={personCircle}
-              />
-            </IonCol>
-          </IonRow>
+            <IonRow>
+              <IonCol>
+                <IonAlert
+                    isOpen={iserror}
+                    onDidDismiss={() => setIserror(false)}
+                    header={"Error!"}
+                    message={message}
+                    buttons={["Dismiss"]}
+                />
+              </IonCol>
+            </IonRow>
+            <IonRow>
+              <IonCol>
+                <IonIcon
+                    style={{ fontSize: "70px", color: "#0040ff" }}
+                    icon={personCircle}
+                />
+              </IonCol>
+            </IonRow>
             <IonRow>
               <IonCol>
                 <IonItem>
@@ -110,6 +110,11 @@ const Login: React.FC<LoginProps> = ({setUserData}) => {
                     type="password"
                     value={password}
                     onIonChange={(e) => setPassword(e.detail.value!)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        handleLogin();
+                      }
+                    }}
                     >
                   </IonInput>
                 </IonItem>

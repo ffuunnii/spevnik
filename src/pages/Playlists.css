@@ -24,6 +24,7 @@ ion-card.today {
   text-overflow: ellipsis; /* Add ellipsis for long text */
   white-space: nowrap; /* Prevent wrapping */
   margin-right: 10px; /* Add some space between title and icon */
+  font-size: 1.2rem;
 }
 
 .playlist-card ion-card-subtitle {
