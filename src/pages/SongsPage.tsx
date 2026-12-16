@@ -2,11 +2,12 @@ import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonPage, IonSpinn
 import { add, helpCircleOutline } from 'ionicons/icons';
 import { AdminOnly } from '../components/AdminOnly';
 import { CategoryCard } from '../components/CategoryCard';
+import { RetryButton } from '../components/NotFound';
 import { PageHeader } from '../components/PageHeader';
 import { useData } from '../context/DataContext';
 
 export default function SongsPage() {
-  const { categories, loaded, error, refresh } = useData();
+  const { categories, loaded, error } = useData();
 
   return (
     <IonPage>
@@ -22,7 +23,7 @@ export default function SongsPage() {
         {error && (
           <div className="ion-padding ion-text-center">
             <p>{error}</p>
-            <IonButton onClick={() => void refresh()}>Skúsiť znova</IonButton>
+            <RetryButton />
           </div>
         )}
         {!loaded && !error && (

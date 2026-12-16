@@ -1,5 +1,5 @@
 import { IonButton, IonContent, IonIcon, IonItemOption, IonItemOptions, IonItemSliding, IonList, IonPage, IonReorder, IonReorderGroup, type ReorderEndCustomEvent } from '@ionic/react';
-import { easelOutline, removeCircleOutline } from 'ionicons/icons';
+import { easelOutline, ellipsisVertical, removeCircleOutline } from 'ionicons/icons';
 import { useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { updatePlaylist } from '../api';
@@ -9,7 +9,7 @@ import { Projector } from '../components/Projector';
 import { SongListItem } from '../components/SongList';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
-import { useConfirm, useNotify } from '../hooks/useNotify';
+import { useApiAction, useConfirm } from '../hooks/useNotify';
 import { formatPlaylistDate } from '../lib/dates';
 import type { Song } from '../types';
 
@@ -17,7 +17,7 @@ export default function PlaylistDetail() {
   const id = Number(useParams().id);
   const { playlistById, songById, refresh } = useData();
   const { isAdmin } = useAuth();
-  const notify = useNotify();
+  const run = useApiAction();
   const confirm = useConfirm();
   const listRef = useRef<HTMLIonListElement>(null);
   const [projectorOpen, setProjectorOpen] = useState(false);
@@ -31,16 +31,19 @@ export default function PlaylistDetail() {
 
   if (!playlist) return <LoadingOrNotFound notFoundText="Playlist sa nenašiel." backHref="/playlists" />;
 
-  const save = async (songIds: number[], message: string) => {
-    try {
-      await updatePlaylist({ id: playlist.id, song_ids: songIds });
-      notify.success(message);
-    } catch (err) {
-      notify.error(err);
-    } finally {
-      await refresh();
-    }
-  };
+  const save = (songIds: number[], message: string) =>
+    run(
+      'Ukladám playlist…',
+      async () => {
+        try {
+          await updatePlaylist({ id: playlist.id, song_ids: songIds });
+        } finally {
+          // Also after a failure, so a rejected reorder snaps back.
+          await refresh();
+        }
+      },
+      message,
+    );
 
   const reorder = (event: ReorderEndCustomEvent) => {
     const ids = songs.map((s) => s.id);
@@ -81,7 +84,13 @@ export default function PlaylistDetail() {
       <IonContent>
         {songs.length === 0 && (
           <p className="empty-text">
-            Playlist je prázdny. {isAdmin && 'Piesne pridáte tlačidlom + na stránke piesne.'}
+            Playlist je prázdny.{' '}
+            {isAdmin && (
+              <>
+                Piesne pridáte na stránke piesne cez <IonIcon icon={ellipsisVertical} aria-label="Viac" /> →{' '}
+                <strong>Pridať do playlistu</strong>.
+              </>
+            )}
           </p>
         )}
         <IonList ref={listRef}>

@@ -6,24 +6,25 @@ import { PageHeader } from '../components/PageHeader';
 import { PlaylistCard } from '../components/PlaylistCard';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
-import { useConfirm, useNotify } from '../hooks/useNotify';
+import { useApiAction, useConfirm } from '../hooks/useNotify';
 import type { Playlist } from '../types';
 
 export default function PlaylistsPage() {
   const { playlists, loaded, refresh } = useData();
   const { isAdmin } = useAuth();
   const confirm = useConfirm();
-  const notify = useNotify();
+  const run = useApiAction();
 
   const remove = async (playlist: Playlist) => {
     if (!(await confirm(`Naozaj chcete vymazať playlist „${playlist.name}“?`))) return;
-    try {
-      await deletePlaylist(playlist.id);
-      await refresh();
-      notify.success('Playlist bol vymazaný');
-    } catch (err) {
-      notify.error(err);
-    }
+    await run(
+      'Mažem playlist…',
+      async () => {
+        await deletePlaylist(playlist.id);
+        await refresh();
+      },
+      'Playlist bol vymazaný',
+    );
   };
 
   return (

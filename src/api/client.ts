@@ -14,14 +14,32 @@ export function setUnauthorizedHandler(handler: () => void) {
   onUnauthorized = handler;
 }
 
+// Number of requests in flight, for the global progress bar.
+let pending = 0;
+const pendingListeners = new Set<() => void>();
+function setPending(next: number) {
+  pending = Math.max(0, next);
+  pendingListeners.forEach((l) => l());
+}
+export const getPending = () => pending;
+export function subscribePending(listener: () => void) {
+  pendingListeners.add(listener);
+  return () => void pendingListeners.delete(listener);
+}
+
 api.interceptors.request.use((config) => {
   if (authToken) config.headers.Authorization = `Bearer ${authToken}`;
+  setPending(pending + 1);
   return config;
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    setPending(pending - 1);
+    return response;
+  },
   (error) => {
+    setPending(pending - 1);
     if (axios.isAxiosError(error) && error.response?.status === 401 && authToken) onUnauthorized();
     return Promise.reject(error);
   },

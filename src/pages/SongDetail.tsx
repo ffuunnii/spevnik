@@ -15,7 +15,7 @@ import { DEFAULT_COLOR, useData } from '../context/DataContext';
 import { useSettings } from '../context/SettingsContext';
 import { useIsPhone } from '../hooks/useIsPhone';
 import { useLongPress } from '../hooks/useLongPress';
-import { useConfirm, useNotify } from '../hooks/useNotify';
+import { useApiAction, useConfirm } from '../hooks/useNotify';
 import { useTranspose } from '../hooks/useTranspose';
 import { formatSemitones, transposeChord } from '../lib/transpose';
 import './SongDetail.css';
@@ -26,7 +26,7 @@ export default function SongDetail() {
   const { focusMode, toggleFocusMode, showChords, toggleChords, fontScale } = useSettings();
   const router = useIonRouter();
   const confirm = useConfirm();
-  const notify = useNotify();
+  const run = useApiAction();
   const longPress = useLongPress(toggleFocusMode);
   const [playlistModalOpen, setPlaylistModalOpen] = useState(false);
   const isPhone = useIsPhone();
@@ -60,14 +60,15 @@ export default function SongDetail() {
 
   const remove = async () => {
     if (!(await confirm(`Naozaj chcete vymazať pieseň „${song.name}“? Vymažú sa aj jej nahrávky a noty.`))) return;
-    try {
-      await deleteSong(song.id);
-      router.push(backHref, 'back', 'replace');
-      await refresh();
-      notify.success('Pieseň bola vymazaná');
-    } catch (err) {
-      notify.error(err);
-    }
+    await run(
+      'Mažem pieseň…',
+      async () => {
+        await deleteSong(song.id);
+        router.push(backHref, 'back', 'replace');
+        await refresh();
+      },
+      'Pieseň bola vymazaná',
+    );
   };
 
   const actions = [

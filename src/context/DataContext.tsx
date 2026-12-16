@@ -7,6 +7,8 @@ import type { AppData, Category, Playlist, Song } from '../types';
 interface DataContextValue extends AppData {
   loaded: boolean;
   error: string | null;
+  /** True while a reload from the API is running. */
+  refreshing: boolean;
   /** Reloads everything from the API, e.g. after a change. */
   refresh: () => Promise<void>;
   categoryById: Map<number, Category>;
@@ -35,13 +37,17 @@ const byId = <T extends { id: number }>(items: T[]) => new Map(items.map((i) => 
 export function DataProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const refresh = useCallback(async () => {
+    setRefreshing(true);
     try {
       setData(normalize(await fetchAll()));
       setError(null);
     } catch (err) {
       setError(errorMessage(err));
+    } finally {
+      setRefreshing(false);
     }
   }, []);
 
@@ -55,12 +61,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
       ...d,
       loaded: data !== null,
       error,
+      refreshing,
       refresh,
       categoryById: byId(d.categories),
       songById: byId(d.songs),
       playlistById: byId(d.playlists),
     };
-  }, [data, error, refresh]);
+  }, [data, error, refreshing, refresh]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

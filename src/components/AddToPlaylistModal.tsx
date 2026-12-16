@@ -2,7 +2,7 @@ import { IonButton, IonButtons, IonCard, IonCardHeader, IonCardTitle, IonContent
 import { addOutline } from 'ionicons/icons';
 import { updatePlaylist } from '../api';
 import { useData } from '../context/DataContext';
-import { useNotify } from '../hooks/useNotify';
+import { useApiAction, useNotify } from '../hooks/useNotify';
 import type { Playlist, Song } from '../types';
 import { PlaylistCard } from './PlaylistCard';
 
@@ -15,6 +15,7 @@ interface AddToPlaylistModalProps {
 export function AddToPlaylistModal({ song, isOpen, onClose }: AddToPlaylistModalProps) {
   const { playlists, refresh } = useData();
   const notify = useNotify();
+  const run = useApiAction();
   const router = useIonRouter();
 
   const add = async (playlist: Playlist) => {
@@ -22,14 +23,17 @@ export function AddToPlaylistModal({ song, isOpen, onClose }: AddToPlaylistModal
       notify.success('Pieseň už v tomto playliste je');
       return;
     }
-    try {
-      await updatePlaylist({ id: playlist.id, song_ids: [...playlist.song_ids, song.id] });
-      await refresh();
-      notify.success(`Pridané do playlistu „${playlist.name}“`);
+    const added = await run(
+      'Pridávam do playlistu…',
+      async () => {
+        await updatePlaylist({ id: playlist.id, song_ids: [...playlist.song_ids, song.id] });
+        await refresh();
+      },
+      `Pridané do playlistu „${playlist.name}“`,
+    );
+    if (added) {
       onClose();
       router.push(`/playlist/${playlist.id}`);
-    } catch (err) {
-      notify.error(err);
     }
   };
 

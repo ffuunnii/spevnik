@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { deleteAttachment, renameAttachment, reorderAttachments } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
-import { useConfirm, useNotify } from '../hooks/useNotify';
+import { useApiAction, useConfirm } from '../hooks/useNotify';
 import type { Attachment, AttachmentKind } from '../types';
 import { ATTACHMENT_TEXT, FileUploadModal } from './FileUploadModal';
 
@@ -19,7 +19,7 @@ interface AttachmentListProps {
 export function AttachmentList({ kind, songId, items }: AttachmentListProps) {
   const { isAdmin } = useAuth();
   const { refresh } = useData();
-  const notify = useNotify();
+  const run = useApiAction();
   const confirm = useConfirm();
   const [uploadOpen, setUploadOpen] = useState(false);
   const [presentAlert] = useIonAlert();
@@ -29,13 +29,14 @@ export function AttachmentList({ kind, songId, items }: AttachmentListProps) {
 
   const remove = async (item: Attachment) => {
     if (!(await confirm(`Naozaj chcete vymazať ${text.noun} „${item.name}“?`))) return;
-    try {
-      await deleteAttachment(kind, item.id);
-      await refresh();
-      notify.success(text.deleted);
-    } catch (err) {
-      notify.error(err);
-    }
+    await run(
+      'Mažem…',
+      async () => {
+        await deleteAttachment(kind, item.id);
+        await refresh();
+      },
+      text.deleted,
+    );
   };
 
   const rename = (item: Attachment) =>
@@ -49,15 +50,14 @@ export function AttachmentList({ kind, songId, items }: AttachmentListProps) {
           handler: (values: { name?: string }) => {
             const name = (values.name ?? '').trim();
             if (!name || name === item.name) return;
-            void (async () => {
-              try {
+            void run(
+              'Ukladám…',
+              async () => {
                 await renameAttachment(kind, item.id, name);
                 await refresh();
-                notify.success(text.renamed);
-              } catch (err) {
-                notify.error(err);
-              }
-            })();
+              },
+              text.renamed,
+            );
           },
         },
       ],
@@ -70,14 +70,18 @@ export function AttachmentList({ kind, songId, items }: AttachmentListProps) {
     const [moved] = ids.splice(event.detail.from, 1);
     ids.splice(event.detail.to, 0, moved);
     event.detail.complete();
-    try {
-      await reorderAttachments(kind, songId, ids);
-      await refresh();
-      notify.success(text.reordered);
-    } catch (err) {
-      notify.error(err);
-      await refresh();
-    }
+    await run(
+      'Ukladám poradie…',
+      async () => {
+        try {
+          await reorderAttachments(kind, songId, ids);
+        } finally {
+          // Also after a failure, so a rejected reorder snaps back.
+          await refresh();
+        }
+      },
+      text.reordered,
+    );
   };
 
   return (

@@ -1,5 +1,5 @@
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonItem, IonList, IonModal, IonNote, IonProgressBar, IonTitle, IonToolbar } from '@ionic/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { uploadAttachment } from '../api';
 import { useNotify } from '../hooks/useNotify';
 import type { AttachmentKind } from '../types';
@@ -60,6 +60,7 @@ export function FileUploadModal({ kind, songId, isOpen, onClose, onUploaded }: F
   const [name, setName] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
+  const busy = useRef(false);
 
   const reset = () => {
     setName('');
@@ -81,23 +82,30 @@ export function FileUploadModal({ kind, songId, isOpen, onClose, onUploaded }: F
   };
 
   const upload = async () => {
+    if (busy.current) return;
     if (!file || !name.trim()) {
       notify.error(new Error('Zadajte názov a vyberte súbor.'));
       return;
     }
+    busy.current = true;
     setProgress(0);
     try {
       await uploadAttachment(kind, { name: name.trim(), songId, file }, setProgress);
+      setProgress(1);
       await onUploaded();
       notify.success(text.added);
       onClose();
     } catch (err) {
       notify.error(err);
       setProgress(null);
+    } finally {
+      busy.current = false;
     }
   };
 
   const uploading = progress !== null;
+  /** All bytes sent: the server is storing the file and the data reloads. */
+  const processing = progress !== null && progress >= 1;
 
   return (
     <IonModal isOpen={isOpen} onDidDismiss={() => { reset(); onClose(); }}>
@@ -113,7 +121,7 @@ export function FileUploadModal({ kind, songId, isOpen, onClose, onUploaded }: F
             </IonButton>
           </IonButtons>
         </IonToolbar>
-        {uploading && <IonProgressBar value={progress} />}
+        {uploading && (processing ? <IonProgressBar type="indeterminate" /> : <IonProgressBar value={progress} />)}
       </IonHeader>
       <IonContent className="ion-padding">
         <IonList>
@@ -131,7 +139,13 @@ export function FileUploadModal({ kind, songId, isOpen, onClose, onUploaded }: F
             <input type="file" accept={text.accept} onChange={(e) => pickFile(e.currentTarget)} disabled={uploading} />
           </IonItem>
         </IonList>
-        <IonNote className="ion-padding-start">Maximálna veľkosť súboru je 4,5 MB.</IonNote>
+        <IonNote className="ion-padding-start">
+          {processing
+            ? 'Spracúvam…'
+            : uploading
+              ? `Nahrávam… ${Math.round((progress ?? 0) * 100)} %`
+              : 'Maximálna veľkosť súboru je 4,5 MB.'}
+        </IonNote>
       </IonContent>
     </IonModal>
   );

@@ -2,9 +2,19 @@ import { IonButton, IonContent, IonPage, IonSpinner } from '@ionic/react';
 import { useData } from '../context/DataContext';
 import { PageHeader } from './PageHeader';
 
+/** "Try again" after a failed load; spins while the reload runs. */
+export function RetryButton() {
+  const { refreshing, refresh } = useData();
+  return (
+    <IonButton onClick={() => void refresh()} disabled={refreshing}>
+      {refreshing ? <IonSpinner name="crescent" /> : 'Skúsiť znova'}
+    </IonButton>
+  );
+}
+
 /** Shown while data loads, or when an id from the URL does not exist (anymore). */
 export function LoadingOrNotFound({ notFoundText, backHref }: { notFoundText: string; backHref: string }) {
-  const { loaded, error, refresh } = useData();
+  const { loaded, error } = useData();
   return (
     <IonPage>
       <PageHeader backHref={backHref} />
@@ -12,7 +22,7 @@ export function LoadingOrNotFound({ notFoundText, backHref }: { notFoundText: st
         {error ? (
           <>
             <p>{error}</p>
-            <IonButton onClick={() => void refresh()}>Skúsiť znova</IonButton>
+            <RetryButton />
           </>
         ) : loaded ? (
           <>

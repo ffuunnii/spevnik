@@ -11,6 +11,21 @@
   transform: scale(2.5);
 }
 
+/* Global "request in flight" bar, above headers and modals. */
+.api-progress {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 100000;
+  pointer-events: none;
+}
+
+.empty-text ion-icon {
+  vertical-align: middle;
+}
+
 .empty-text {
   padding: 16px;
   color: var(--ion-color-medium);

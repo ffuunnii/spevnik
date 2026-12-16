@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { addPlaylist } from '../api';
 import { PageHeader } from '../components/PageHeader';
 import { useData } from '../context/DataContext';
-import { useNotify } from '../hooks/useNotify';
+import { useApiAction, useNotify } from '../hooks/useNotify';
 import { datetimeInputToWallClock, nextSundayMorning } from '../lib/dates';
 
 export default function PlaylistAdd() {
@@ -16,7 +16,7 @@ export default function PlaylistAdd() {
   const nameInput = useRef<HTMLIonInputElement>(null);
   const [name, setName] = useState('');
   const [date, setDate] = useState(nextSundayMorning);
-  const [saving, setSaving] = useState(false);
+  const run = useApiAction();
 
   // Ionic keeps pages alive – start with a clean form on every visit.
   useIonViewWillEnter(() => {
@@ -33,17 +33,16 @@ export default function PlaylistAdd() {
       notify.error(new Error('Zadajte názov playlistu.'));
       return;
     }
-    setSaving(true);
-    try {
-      const playlist = await addPlaylist({ name: name.trim(), date, song_ids: songId ? [songId] : [] });
-      await refresh();
-      notify.success('Playlist bol vytvorený');
-      router.push(`/playlist/${playlist.id}`, 'forward', 'replace');
-    } catch (err) {
-      notify.error(err);
-    } finally {
-      setSaving(false);
-    }
+    let createdId: number | null = null;
+    const created = await run(
+      'Vytváram playlist…',
+      async () => {
+        createdId = (await addPlaylist({ name: name.trim(), date, song_ids: songId ? [songId] : [] })).id;
+        await refresh();
+      },
+      'Playlist bol vytvorený',
+    );
+    if (created && createdId !== null) router.push(`/playlist/${createdId}`, 'forward', 'replace');
   };
 
   const song = songId ? songById.get(songId) : undefined;
@@ -80,7 +79,7 @@ export default function PlaylistAdd() {
             />
           </IonItem>
         </IonList>
-        <IonButton className="ion-margin" expand="block" onClick={() => void create()} disabled={saving}>
+        <IonButton className="ion-margin" expand="block" onClick={() => void create()}>
           Vytvoriť playlist
         </IonButton>
       </IonContent>

@@ -1,4 +1,4 @@
-import { useIonAlert, useIonToast } from '@ionic/react';
+import { useIonAlert, useIonLoading, useIonToast } from '@ionic/react';
 import { useCallback, useMemo } from 'react';
 import { errorMessage } from '../api';
 import { useSettings } from '../context/SettingsContext';
@@ -23,6 +23,41 @@ export function useNotify() {
       error: (error: unknown) => show(errorMessage(error), 'danger', 4000),
     };
   }, [present, focusMode]);
+}
+
+/** True while any `useApiAction` action runs, app-wide, so two actions never overlap. */
+let actionRunning = false;
+
+/**
+ * Runs a change against the API behind a blocking overlay ("Ukladám…"), so the user sees that
+ * something is happening and cannot click twice. Errors become a toast; resolves to `true` on
+ * success. A call made while another action is still running is ignored (resolves to `false`).
+ *
+ * `await run('Ukladám…', async () => { await updatePlaylist(…); await refresh(); }, 'Uložené')`
+ */
+export function useApiAction() {
+  const [presentLoading, dismissLoading] = useIonLoading();
+  const notify = useNotify();
+
+  return useCallback(
+    async (message: string, action: () => Promise<unknown>, successMessage?: string): Promise<boolean> => {
+      if (actionRunning) return false;
+      actionRunning = true;
+      try {
+        await presentLoading({ message, backdropDismiss: false, keyboardClose: true });
+        await action();
+        if (successMessage) notify.success(successMessage);
+        return true;
+      } catch (err) {
+        notify.error(err);
+        return false;
+      } finally {
+        actionRunning = false;
+        await dismissLoading();
+      }
+    },
+    [presentLoading, dismissLoading, notify],
+  );
 }
 
 /** `if (await confirm('Naozaj…?')) { … }` – a promise-based confirmation dialog. */

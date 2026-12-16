@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import { addSong, updateSong } from '../api';
 import { PageHeader } from '../components/PageHeader';
 import { useData } from '../context/DataContext';
-import { useNotify } from '../hooks/useNotify';
+import { useApiAction, useNotify } from '../hooks/useNotify';
 import { parseChordastic } from '../lib/chordastic';
 import type { Line } from '../types';
 
@@ -21,7 +21,7 @@ export default function SongEdit() {
   const [subcategoryId, setSubcategoryId] = useState<number | null>(null);
   const [content, setContent] = useState<Line[] | null>(null);
   const [fileKey, setFileKey] = useState(0);
-  const [saving, setSaving] = useState(false);
+  const run = useApiAction();
 
   const existing = editId ? songById.get(editId) : undefined;
 
@@ -70,19 +70,19 @@ export default function SongEdit() {
       category_id: effectiveCategoryId,
       subcategory_id: categorySubcategories.some((s) => s.id === subcategoryId) ? subcategoryId : null,
     };
-    setSaving(true);
-    try {
-      const saved = editId
-        ? await updateSong({ id: editId, ...fields, ...(content ? { content } : {}) })
-        : await addSong({ ...fields, content: content! });
-      await refresh();
-      notify.success(editId ? 'Pieseň bola upravená' : 'Pieseň bola pridaná');
-      router.push(`/songs/${saved.id}`, 'forward', 'replace');
-    } catch (err) {
-      notify.error(err);
-    } finally {
-      setSaving(false);
-    }
+    let savedId: number | null = null;
+    const ok = await run(
+      editId ? 'Ukladám pieseň…' : 'Pridávam pieseň…',
+      async () => {
+        const saved = editId
+          ? await updateSong({ id: editId, ...fields, ...(content ? { content } : {}) })
+          : await addSong({ ...fields, content: content! });
+        savedId = saved.id;
+        await refresh();
+      },
+      editId ? 'Pieseň bola upravená' : 'Pieseň bola pridaná',
+    );
+    if (ok && savedId !== null) router.push(`/songs/${savedId}`, 'forward', 'replace');
   };
 
   const title = editId ? `Upraviť: ${existing?.name ?? ''}` : 'Pridať pieseň';
@@ -150,7 +150,7 @@ export default function SongEdit() {
             </IonItem>
           )}
         </IonList>
-        <IonButton className="ion-margin" expand="block" onClick={() => void save()} disabled={saving}>
+        <IonButton className="ion-margin" expand="block" onClick={() => void save()}>
           {editId ? 'Uložiť zmeny' : 'Pridať pieseň'}
         </IonButton>
         {editId && (

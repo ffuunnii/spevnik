@@ -21,7 +21,7 @@ import { useParams } from 'react-router-dom';
 import { updateSong } from '../api';
 import { LoadingOrNotFound } from '../components/NotFound';
 import { useData } from '../context/DataContext';
-import { useConfirm, useNotify } from '../hooks/useNotify';
+import { useApiAction, useConfirm } from '../hooks/useNotify';
 import { layoutChords, moveChord, pressAccidental, pressRoot, pressSuffix, setChordAt, songChords } from '../lib/chordEdit';
 import { contentToText, textToContent } from '../lib/chordText';
 import type { Line } from '../types';
@@ -49,7 +49,7 @@ export default function SongChordsEdit() {
   const id = Number(useParams().id);
   const { songById, refresh } = useData();
   const router = useIonRouter();
-  const notify = useNotify();
+  const run = useApiAction();
   const confirm = useConfirm();
   const song = songById.get(id);
 
@@ -61,7 +61,6 @@ export default function SongChordsEdit() {
   const [text, setText] = useState('');
   const [selection, setSelection] = useState<Selection | null>(null);
   const [typing, setTyping] = useState(false);
-  const [saving, setSaving] = useState(false);
   /** Edits within one selection make a single undo step. */
   const session = useRef(0);
   const lastSession = useRef<number | null>(null);
@@ -149,17 +148,17 @@ export default function SongChordsEdit() {
       router.push(`/songs/${id}`, 'back', 'pop');
       return;
     }
-    setSaving(true);
-    try {
-      await updateSong({ id, content: current });
-      await refresh();
-      notify.success('Pieseň bola uložená');
+    const saved = await run(
+      'Ukladám pieseň…',
+      async () => {
+        await updateSong({ id, content: current });
+        await refresh();
+      },
+      'Pieseň bola uložená',
+    );
+    if (saved) {
       setInitFor(null);
       router.push(`/songs/${id}`, 'back', 'pop');
-    } catch (err) {
-      notify.error(err);
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -325,7 +324,7 @@ export default function SongChordsEdit() {
             >
               <IonIcon slot="icon-only" icon={arrowUndoOutline} />
             </IonButton>
-            <IonButton strong onClick={() => void save()} disabled={saving}>
+            <IonButton strong onClick={() => void save()}>
               Uložiť
             </IonButton>
           </IonButtons>

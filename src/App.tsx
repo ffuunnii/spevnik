@@ -5,6 +5,7 @@ import { listOutline, logInOutline, musicalNotesOutline, personCircleOutline, se
 import type { ReactNode } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 import { RequireAdmin } from './components/AdminOnly';
+import { ApiProgress } from './components/ApiProgress';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
@@ -86,6 +87,7 @@ function WithGoogle({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <IonApp>
+      <ApiProgress />
       <WithGoogle>
         <SettingsProvider>
           <AuthProvider>
