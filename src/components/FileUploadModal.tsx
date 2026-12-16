@@ -9,7 +9,17 @@ export const MAX_UPLOAD_BYTES = 4.5 * 1024 * 1024;
 
 export const ATTACHMENT_TEXT: Record<
   AttachmentKind,
-  { title: string; namePlaceholder: string; accept: string; added: string; deleted: string; reordered: string; noun: string }
+  {
+    title: string;
+    namePlaceholder: string;
+    accept: string;
+    added: string;
+    deleted: string;
+    reordered: string;
+    renameTitle: string;
+    renamed: string;
+    noun: string;
+  }
 > = {
   recording: {
     title: 'Pridať nahrávku',
@@ -18,6 +28,8 @@ export const ATTACHMENT_TEXT: Record<
     added: 'Nahrávka bola pridaná',
     deleted: 'Nahrávka bola vymazaná',
     reordered: 'Poradie nahrávok bolo uložené',
+    renameTitle: 'Premenovať nahrávku',
+    renamed: 'Nahrávka bola premenovaná',
     noun: 'nahrávku',
   },
   sheet: {
@@ -27,6 +39,8 @@ export const ATTACHMENT_TEXT: Record<
     added: 'Noty boli pridané',
     deleted: 'Noty boli vymazané',
     reordered: 'Poradie nôt bolo uložené',
+    renameTitle: 'Premenovať noty',
+    renamed: 'Noty boli premenované',
     noun: 'noty',
   },
 };

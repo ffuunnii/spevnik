@@ -59,6 +59,8 @@ describe('chord editing', () => {
     expect(pressRoot(c, 'G')).toBe('G');
     expect(pressAccidental('Am', '♭')).toBe('Am');
     expect(pressSuffix('', 'm')).toBe('');
+    expect(pressSuffix('C', '4')).toBe('C4');
+    expect(pressSuffix(pressAccidental('F', '#'), '4')).toBe('F#4');
   });
 });
 

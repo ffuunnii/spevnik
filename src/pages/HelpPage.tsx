@@ -6,6 +6,7 @@ import {
   chevronBack,
   chevronForward,
   closeOutline,
+  createOutline,
   ellipsisVertical,
   easelOutline,
   optionsOutline,
@@ -401,7 +402,7 @@ export default function HelpPage() {
                 klávesnice, najčastejšie sú prvé).
               </li>
               <li>
-                Nový akord poskladáte z tónu (C D E F G A H B), znamienka # alebo ♭ a prípony (m, 7, maj7, sus4…).
+                Nový akord poskladáte z tónu (C D E F G A H B), znamienka # alebo ♭ a prípony (m, 2, 4, 6, 7, 9, maj7, sus4…), napr. C4 alebo Hm7.
                 Po stlačení <strong>/</strong> ďalší tón pridá basový tón, napr. D/F#. Tlačidlom ⌨ akord napíšete
                 obyčajnou klávesnicou.
               </li>
@@ -427,7 +428,7 @@ export default function HelpPage() {
             </p>
           </Section>
 
-          <Section value="files" title="Nahrávky a noty – pridanie, poradie, vymazanie">
+          <Section value="files" title="Nahrávky a noty – pridanie, premenovanie, poradie, vymazanie">
             <p>
               Pod textom piesne kliknite na <em>Pridať nahrávku</em> alebo <em>Pridať noty</em>. Zadajte názov
               (napr. „Alt“, „Husle“) a vyberte súbor, potom kliknite na <em>Nahrať</em>. Pruh hore ukazuje
@@ -447,7 +448,8 @@ export default function HelpPage() {
             </ul>
             <p>
               Ak má pieseň viac nahrávok alebo nôt, poradie zmeníte potiahnutím za úchyt
-              <Icon icon={reorderThreeOutline} /> pod položkou. Ikonou <Icon icon={trashOutline} /> položku vymažete.
+              <Icon icon={reorderThreeOutline} /> vedľa položky. Ceruzkou <Icon icon={createOutline} /> položku premenujete
+              (napr. oprava preklepu – súbor zostane ten istý), ikonou <Icon icon={trashOutline} /> ju vymažete.
             </p>
           </Section>
 

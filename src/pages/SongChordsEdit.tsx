@@ -36,7 +36,9 @@ interface Selection {
 }
 
 const ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'H', 'B'];
-const SUFFIXES = ['m', '7', 'maj7', 'sus2', 'sus4', 'add9', 'dim', '/'];
+/** Short endings next to the accidentals: minor and the plain numbers (C4, D2, A6, E9…). */
+const NUMBERS = ['m', '2', '4', '6', '7', '9'];
+const SUFFIXES = ['maj7', 'sus2', 'sus4', 'add9', 'dim', '/'];
 /** Free cells after the end of a line, so a chord can go after the last syllable. */
 const LINE_PADDING = 4;
 
@@ -279,6 +281,13 @@ export default function SongChordsEdit() {
           <div className="chord-keys">
             <button type="button" className="key" onClick={() => setValue(pressAccidental(value, '#'))}>#</button>
             <button type="button" className="key" onClick={() => setValue(pressAccidental(value, '♭'))}>♭</button>
+            {NUMBERS.map((s) => (
+              <button key={s} type="button" className="key" onClick={() => setValue(pressSuffix(value, s))}>
+                {s}
+              </button>
+            ))}
+          </div>
+          <div className="chord-keys">
             {SUFFIXES.map((s) => (
               <button key={s} type="button" className="key" onClick={() => setValue(pressSuffix(value, s))}>
                 {s}

@@ -1,7 +1,7 @@
-import { IonButton, IonIcon, IonItem, IonList, IonReorder, IonReorderGroup, type ReorderEndCustomEvent } from '@ionic/react';
-import { addOutline, documentTextOutline, trashOutline } from 'ionicons/icons';
+import { useIonAlert, IonButton, IonIcon, IonItem, IonList, IonReorder, IonReorderGroup, type ReorderEndCustomEvent } from '@ionic/react';
+import { addOutline, createOutline, documentTextOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
-import { deleteAttachment, reorderAttachments } from '../api';
+import { deleteAttachment, renameAttachment, reorderAttachments } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useConfirm, useNotify } from '../hooks/useNotify';
@@ -22,6 +22,7 @@ export function AttachmentList({ kind, songId, items }: AttachmentListProps) {
   const notify = useNotify();
   const confirm = useConfirm();
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [presentAlert] = useIonAlert();
   const text = ATTACHMENT_TEXT[kind];
 
   if (items.length === 0 && !isAdmin) return null;
@@ -36,6 +37,33 @@ export function AttachmentList({ kind, songId, items }: AttachmentListProps) {
       notify.error(err);
     }
   };
+
+  const rename = (item: Attachment) =>
+    void presentAlert({
+      header: text.renameTitle,
+      inputs: [{ name: 'name', type: 'text', value: item.name, placeholder: text.namePlaceholder }],
+      buttons: [
+        { text: 'Zrušiť', role: 'cancel' },
+        {
+          text: 'Uložiť',
+          handler: (values: { name?: string }) => {
+            const name = (values.name ?? '').trim();
+            if (!name || name === item.name) return;
+            void (async () => {
+              try {
+                await renameAttachment(kind, item.id, name);
+                await refresh();
+                notify.success(text.renamed);
+              } catch (err) {
+                notify.error(err);
+              }
+            })();
+          },
+        },
+      ],
+      // Select the current name so it can be retyped straight away.
+      onDidPresent: (e) => (e.target as HTMLElement).querySelector('input')?.select(),
+    });
 
   const reorder = async (event: ReorderEndCustomEvent) => {
     const ids = items.map((i) => i.id);
@@ -73,6 +101,9 @@ export function AttachmentList({ kind, songId, items }: AttachmentListProps) {
                   )}
                   {isAdmin && (
                     <>
+                      <IonButton fill="clear" size="small" color="medium" aria-label="Premenovať" onClick={() => rename(item)}>
+                        <IonIcon slot="icon-only" icon={createOutline} />
+                      </IonButton>
                       <IonButton fill="clear" size="small" color="medium" aria-label="Vymazať" onClick={() => void remove(item)}>
                         <IonIcon slot="icon-only" icon={trashOutline} />
                       </IonButton>
