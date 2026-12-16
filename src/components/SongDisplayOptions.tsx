@@ -1,4 +1,4 @@
-import { IonButton, IonIcon, IonItem, IonLabel, IonList, IonNote, IonToggle } from '@ionic/react';
+import { IonButton, IonIcon, IonItem, IonLabel, IonList, IonToggle } from '@ionic/react';
 import { addOutline, easelOutline, refreshOutline, removeOutline } from 'ionicons/icons';
 import { FONT_SCALE_MAX, FONT_SCALE_MIN, useSettings } from '../context/SettingsContext';
 import { formatSemitones } from '../lib/transpose';
@@ -9,56 +9,50 @@ interface SongDisplayOptionsProps {
   onProjector: () => void;
 }
 
-/** Content of the "Zobrazenie" popover on a song: transposition, font size, chords, projector. */
+/** Content of the "Zobrazenie" bottom sheet on a song: transposition, font size, chords, projector. */
 export function SongDisplayOptions({ transpose, onTranspose, onProjector }: SongDisplayOptionsProps) {
   const { fontScale, changeFontScale, showChords, toggleChords } = useSettings();
 
   return (
     <IonList lines="full" className="song-options">
       <IonItem>
-        <IonLabel>
-          Transpozícia
-          <IonNote className="song-options-value">{formatSemitones(transpose) || 'pôvodná'}</IonNote>
-        </IonLabel>
-        <IonButton fill="clear" slot="end" aria-label="O poltón nižšie" onClick={() => onTranspose(transpose - 1)}>
-          <IonIcon slot="icon-only" icon={removeOutline} />
-        </IonButton>
-        <IonButton fill="clear" slot="end" aria-label="O poltón vyššie" onClick={() => onTranspose(transpose + 1)}>
-          <IonIcon slot="icon-only" icon={addOutline} />
-        </IonButton>
-        <IonButton
-          fill="clear"
-          slot="end"
-          aria-label="Pôvodná tónina"
-          disabled={transpose === 0}
-          onClick={() => onTranspose(0)}
-        >
-          <IonIcon slot="icon-only" icon={refreshOutline} />
-        </IonButton>
+        <IonLabel className="song-options-label">Transpozícia</IonLabel>
+        <div slot="end" className="stepper">
+          <IonButton fill="clear" aria-label="O poltón nižšie" onClick={() => onTranspose(transpose - 1)}>
+            <IonIcon slot="icon-only" icon={removeOutline} />
+          </IonButton>
+          <span className="stepper-value">{formatSemitones(transpose) || '0'}</span>
+          <IonButton fill="clear" aria-label="O poltón vyššie" onClick={() => onTranspose(transpose + 1)}>
+            <IonIcon slot="icon-only" icon={addOutline} />
+          </IonButton>
+          <IonButton fill="clear" aria-label="Pôvodná tónina" disabled={transpose === 0} onClick={() => onTranspose(0)}>
+            <IonIcon slot="icon-only" icon={refreshOutline} />
+          </IonButton>
+        </div>
       </IonItem>
       <IonItem>
-        <IonLabel>
-          Veľkosť písma
-          <IonNote className="song-options-value">{Math.round(fontScale * 100)} %</IonNote>
-        </IonLabel>
-        <IonButton
-          fill="clear"
-          slot="end"
-          aria-label="Menšie písmo"
-          disabled={fontScale <= FONT_SCALE_MIN}
-          onClick={() => changeFontScale(-0.1)}
-        >
-          <span className="font-button small">A</span>
-        </IonButton>
-        <IonButton
-          fill="clear"
-          slot="end"
-          aria-label="Väčšie písmo"
-          disabled={fontScale >= FONT_SCALE_MAX}
-          onClick={() => changeFontScale(0.1)}
-        >
-          <span className="font-button large">A</span>
-        </IonButton>
+        <IonLabel className="song-options-label">Veľkosť písma</IonLabel>
+        <div slot="end" className="stepper">
+          <IonButton
+            fill="clear"
+            aria-label="Menšie písmo"
+            disabled={fontScale <= FONT_SCALE_MIN}
+            onClick={() => changeFontScale(-0.1)}
+          >
+            <span className="font-button small">A</span>
+          </IonButton>
+          <span className="stepper-value">{Math.round(fontScale * 100)} %</span>
+          <IonButton
+            fill="clear"
+            aria-label="Väčšie písmo"
+            disabled={fontScale >= FONT_SCALE_MAX}
+            onClick={() => changeFontScale(0.1)}
+          >
+            <span className="font-button large">A</span>
+          </IonButton>
+          {/* Keeps both steppers the same width so the values line up. */}
+          <span className="stepper-spacer" />
+        </div>
       </IonItem>
       <IonItem>
         <IonToggle checked={showChords} onIonChange={toggleChords}>

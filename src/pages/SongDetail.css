@@ -40,7 +40,8 @@
 
 .attachments {
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
+  margin-top: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -51,21 +52,61 @@
   background: transparent;
 }
 
-.attachments ion-item {
-  --background: transparent;
+.attachments-title {
+  margin: 8px 0 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
 }
 
-.attachments .recording {
+.attachments ion-item {
+  --background: transparent;
+  --inner-padding-end: 0;
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
+
+.attachment-body {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+  padding: 8px 0 12px;
+  text-align: center;
+}
+
+.attachment-name {
+  font-weight: 500;
   white-space: normal;
+}
+
+a.attachment-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .attachments audio {
   width: 100%;
-  max-width: 320px;
+  max-width: 420px;
+}
+
+.attachment-admin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: -4px;
+}
+
+.attachment-admin ion-reorder {
+  font-size: 22px;
+  color: var(--ion-color-medium);
+}
+
+.attachments > ion-button {
+  margin: 4px 0 12px;
 }
 
 @media print {
@@ -80,17 +121,36 @@
 
 .transpose-note {
   margin-top: 8px;
+  white-space: nowrap;
   font-size: 0.85rem;
   color: var(--ion-color-medium);
 }
 
-.song-options .song-options-value {
-  display: block;
-  font-size: 0.85rem;
+.song-options-label {
+  white-space: nowrap;
 }
 
-.song-options ion-button {
+.song-options .stepper {
+  display: flex;
+  align-items: center;
   margin: 0;
+}
+
+.song-options .stepper ion-button {
+  margin: 0;
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
+
+.song-options .stepper-value {
+  min-width: 3.2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.song-options .stepper-spacer {
+  width: 40px;
 }
 
 .font-button.small {

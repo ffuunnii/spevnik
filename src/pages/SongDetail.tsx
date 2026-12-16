@@ -1,5 +1,5 @@
-import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonPage, IonPopover, useIonRouter } from '@ionic/react';
-import { createOutline, listOutline, musicalNote, musicalNoteOutline, optionsOutline, trashOutline } from 'ionicons/icons';
+import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonModal, IonPage, useIonActionSheet, useIonRouter } from '@ionic/react';
+import { ellipsisVertical, musicalNote, musicalNoteOutline, optionsOutline } from 'ionicons/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { deleteSong } from '../api';
@@ -28,7 +28,8 @@ export default function SongDetail() {
   const notify = useNotify();
   const longPress = useLongPress(toggleFocusMode);
   const [playlistModalOpen, setPlaylistModalOpen] = useState(false);
-  const [optionsEvent, setOptionsEvent] = useState<Event | null>(null);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [presentActions] = useIonActionSheet();
   const [projectorOpen, setProjectorOpen] = useState(false);
   const [transpose, setTranspose] = useTranspose(id);
 
@@ -65,6 +66,18 @@ export default function SongDetail() {
     }
   };
 
+  const showActions = () =>
+    void presentActions({
+      header: song.name,
+      buttons: [
+        { text: 'Pridať do playlistu', handler: () => setPlaylistModalOpen(true) },
+        { text: 'Upraviť akordy a text', handler: () => router.push(`/songchords/${song.id}`) },
+        { text: 'Upraviť pieseň', handler: () => router.push(`/songedit/${song.id}`) },
+        { text: 'Vymazať pieseň', role: 'destructive', handler: () => void remove() },
+        { text: 'Zrušiť', role: 'cancel' },
+      ],
+    });
+
   return (
     <IonPage>
       {!focusMode && (
@@ -73,34 +86,36 @@ export default function SongDetail() {
           backHref={backHref}
           end={
             <>
-              <IonButton onClick={(e) => setOptionsEvent(e.nativeEvent)} aria-label="Zobrazenie">
+              <IonButton onClick={() => setOptionsOpen(true)} aria-label="Zobrazenie">
                 <IonIcon slot="icon-only" icon={optionsOutline} />
               </IonButton>
-            <AdminOnly>
-              <IonButton onClick={() => setPlaylistModalOpen(true)} aria-label="Pridať do playlistu">
-                <IonIcon slot="icon-only" icon={listOutline} />
-              </IonButton>
-              <IonButton routerLink={`/songedit/${song.id}`} aria-label="Upraviť">
-                <IonIcon slot="icon-only" icon={createOutline} />
-              </IonButton>
-              <IonButton color="danger" onClick={() => void remove()} aria-label="Vymazať">
-                <IonIcon slot="icon-only" icon={trashOutline} />
-              </IonButton>
-            </AdminOnly>
+              <AdminOnly>
+                <IonButton onClick={showActions} aria-label="Viac">
+                  <IonIcon slot="icon-only" icon={ellipsisVertical} />
+                </IonButton>
+              </AdminOnly>
             </>
           }
         />
       )}
-      <IonPopover isOpen={optionsEvent !== null} event={optionsEvent} onDidDismiss={() => setOptionsEvent(null)}>
-        <SongDisplayOptions
-          transpose={transpose}
-          onTranspose={setTranspose}
-          onProjector={() => {
-            setOptionsEvent(null);
-            setProjectorOpen(true);
-          }}
-        />
-      </IonPopover>
+      <IonModal
+        className="auto-sheet"
+        isOpen={optionsOpen}
+        breakpoints={[0, 1]}
+        initialBreakpoint={1}
+        onDidDismiss={() => setOptionsOpen(false)}
+      >
+        <div className="inner-content">
+          <SongDisplayOptions
+            transpose={transpose}
+            onTranspose={setTranspose}
+            onProjector={() => {
+              setOptionsOpen(false);
+              setProjectorOpen(true);
+            }}
+          />
+        </div>
+      </IonModal>
       {projectorOpen && <Projector songs={projectorSongs} onClose={() => setProjectorOpen(false)} />}
       <IonContent {...longPress}>
         <div className="song-page" style={{ borderLeftColor: color }}>

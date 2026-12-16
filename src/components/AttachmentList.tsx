@@ -1,4 +1,4 @@
-import { IonButton, IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonReorder, IonReorderGroup, type ReorderEndCustomEvent } from '@ionic/react';
+import { IonButton, IonIcon, IonItem, IonList, IonReorder, IonReorderGroup, type ReorderEndCustomEvent } from '@ionic/react';
 import { addOutline, documentTextOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { deleteAttachment, reorderAttachments } from '../api';
@@ -55,33 +55,31 @@ export function AttachmentList({ kind, songId, items }: AttachmentListProps) {
   return (
     <section className={`attachments attachments-${kind}`}>
       <IonList>
-        {items.length > 0 && <IonListHeader>{kind === 'recording' ? 'Nahrávky' : 'Noty'}</IonListHeader>}
+        {items.length > 0 && <h2 className="attachments-title">{kind === 'recording' ? 'Nahrávky' : 'Noty'}</h2>}
         <IonReorderGroup disabled={!isAdmin || items.length < 2} onIonReorderEnd={(e) => void reorder(e)}>
           {items.map((item) => (
-            <IonItem key={item.id} lines="none" className="attachment">
-              {kind === 'recording' ? (
-                <IonLabel className="recording">
-                  <span>{item.name}</span>
-                  <audio controls preload="none" src={item.pathtofile} />
-                </IonLabel>
-              ) : (
-                <>
-                  <IonIcon slot="start" icon={documentTextOutline} aria-hidden="true" />
-                  <IonLabel>
-                    <a href={item.pathtofile} target="_blank" rel="noreferrer">
-                      {item.name}
-                    </a>
-                  </IonLabel>
-                </>
-              )}
-              {isAdmin && (
-                <>
-                  <IonButton slot="end" fill="clear" color="medium" aria-label="Vymazať" onClick={() => void remove(item)}>
-                    <IonIcon slot="icon-only" icon={trashOutline} />
-                  </IonButton>
-                  {items.length > 1 && <IonReorder slot="end" />}
-                </>
-              )}
+            <IonItem key={item.id} lines="none" className={`attachment attachment-${kind}`}>
+              <div className="attachment-body">
+                {kind === 'recording' ? (
+                  <>
+                    <span className="attachment-name">{item.name}</span>
+                    <audio controls preload="none" src={item.pathtofile} />
+                  </>
+                ) : (
+                  <a className="attachment-name" href={item.pathtofile} target="_blank" rel="noreferrer">
+                    <IonIcon icon={documentTextOutline} aria-hidden="true" />
+                    {item.name}
+                  </a>
+                )}
+                {isAdmin && (
+                  <div className="attachment-admin">
+                    <IonButton fill="clear" size="small" color="medium" aria-label="Vymazať" onClick={() => void remove(item)}>
+                      <IonIcon slot="icon-only" icon={trashOutline} />
+                    </IonButton>
+                    {items.length > 1 && <IonReorder />}
+                  </div>
+                )}
+              </div>
             </IonItem>
           ))}
         </IonReorderGroup>

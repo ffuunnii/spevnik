@@ -95,3 +95,30 @@ ion-card.playlist-card.today ion-card-subtitle {
   margin: 8px 0;
   font-size: 0.85rem;
 }
+
+/*
+ * iOS mode centres the title with absolute positioning, so buttons on the right overlap long
+ * titles. Keep it in the normal flow: it shrinks between the buttons and ends with an ellipsis.
+ */
+ion-toolbar ion-title.title-default {
+  position: static;
+  padding-inline: 8px;
+  text-align: start;
+}
+
+/* Bottom sheet that is as tall as its content. */
+ion-modal.auto-sheet {
+  --height: auto;
+}
+
+ion-modal.auto-sheet .ion-page {
+  position: relative;
+  display: block;
+  contain: content;
+}
+
+ion-modal.auto-sheet .inner-content {
+  max-height: 80vh;
+  overflow: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}

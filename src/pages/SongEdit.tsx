@@ -103,7 +103,7 @@ export default function SongEdit() {
           </IonItem>
           <IonNote className="ion-padding-horizontal form-hint">
             {editId
-              ? 'Text a akordy zostanú pôvodné. Ak chcete text alebo akordy nahradiť, vyberte nový HTML export z Chordasticu.'
+              ? 'Text a akordy zostanú pôvodné. Opraviť ich môžete v editore akordov (tlačidlo nižšie), alebo ich nahradiť novým HTML exportom z Chordasticu.'
               : 'Vyberte pieseň vyexportovanú z programu Chordastic ako HTML. Názov sa vyplní automaticky.'}
             {content && ` Načítaných riadkov: ${content.length}.`}
           </IonNote>
@@ -153,6 +153,11 @@ export default function SongEdit() {
         <IonButton className="ion-margin" expand="block" onClick={() => void save()} disabled={saving}>
           {editId ? 'Uložiť zmeny' : 'Pridať pieseň'}
         </IonButton>
+        {editId && (
+          <IonButton className="ion-margin-horizontal" expand="block" fill="outline" routerLink={`/songchords/${editId}`}>
+            Upraviť akordy a text
+          </IonButton>
+        )}
       </IonContent>
     </IonPage>
   );

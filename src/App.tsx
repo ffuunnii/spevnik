@@ -17,6 +17,7 @@ import PlaylistsPage from './pages/PlaylistsPage';
 import SearchPage from './pages/SearchPage';
 import SongDetail from './pages/SongDetail';
 import SongEdit from './pages/SongEdit';
+import SongChordsEdit from './pages/SongChordsEdit';
 import SongsPage from './pages/SongsPage';
 import SubcategoryPage from './pages/SubcategoryPage';
 
@@ -52,6 +53,7 @@ function Tabs() {
         <Route path="/pomoc" element={<HelpPage />} />
         <Route path="/songadd" element={<RequireAdmin><SongEdit /></RequireAdmin>} />
         <Route path="/songedit/:id" element={<RequireAdmin><SongEdit /></RequireAdmin>} />
+        <Route path="/songchords/:id" element={<RequireAdmin><SongChordsEdit /></RequireAdmin>} />
         <Route path="/playlistadd" element={<RequireAdmin><PlaylistAdd /></RequireAdmin>} />
         <Route path="/" element={<Navigate to="/songs" replace />} />
       </IonRouterOutlet>

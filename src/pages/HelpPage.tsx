@@ -1,7 +1,12 @@
 import { IonAccordion, IonAccordionGroup, IonContent, IonIcon, IonItem, IonLabel, IonPage } from '@ionic/react';
 import {
   addOutline,
-  createOutline,
+  arrowUndoOutline,
+  checkmarkOutline,
+  chevronBack,
+  chevronForward,
+  closeOutline,
+  ellipsisVertical,
   easelOutline,
   optionsOutline,
   helpCircleOutline,
@@ -89,7 +94,8 @@ export default function HelpPage() {
 
           <Section value="display" title="Transpozícia a veľkosť písma">
             <p>
-              V hornej lište piesne kliknite na <Icon icon={optionsOutline} /> <strong>Zobrazenie</strong>:
+              V hornej lište piesne kliknite na <Icon icon={optionsOutline} /> <strong>Zobrazenie</strong>. Zdola sa
+              vysunie panel s nastaveniami (zavriete ho potiahnutím nadol alebo ťuknutím mimo neho):
             </p>
             <ul>
               <li>
@@ -320,11 +326,11 @@ export default function HelpPage() {
                 <Icon icon={easelOutline} /> projektor, či sa slohy delia rozumne.
               </li>
               <li>
-                <strong>Treba niečo opraviť?</strong> Opravte pieseň v Chordasticu, znova ju vyexportujte do HTML
-                (môžete prepísať pôvodný súbor), v spevníku otvorte pieseň, kliknite na{' '}
-                <Icon icon={createOutline} /> <strong>Upraviť</strong> a vyberte nový súbor. Nahrávky, noty a
-                zaradenie v playlistoch zostanú zachované. Pieseň nemažte a nepridávajte nanovo – stratili by ste
-                ich.
+                <strong>Treba niečo opraviť?</strong> Drobnosti (akord, preklep v texte) opravíte priamo v spevníku –
+                pozri <em>Úprava akordov a textu</em> nižšie. Väčšie zmeny môžete urobiť v Chordasticu, znova
+                pieseň vyexportovať do HTML, v spevníku otvoriť <Icon icon={ellipsisVertical} /> → <strong>Upraviť
+                pieseň</strong> a vybrať nový súbor. Nahrávky, noty a zaradenie v playlistoch zostanú zachované.
+                Pieseň nemažte a nepridávajte nanovo – stratili by ste ich.
               </li>
             </ul>
 
@@ -357,20 +363,68 @@ export default function HelpPage() {
           </Section>
 
           <Section value="edit-song" title="Úprava a vymazanie piesne">
-            <p>V hornej lište otvorenej piesne sú tri tlačidlá:</p>
+            <p>
+              V hornej lište otvorenej piesne kliknite na <Icon icon={ellipsisVertical} /> <strong>Viac</strong>.
+              Ponúkne sa:
+            </p>
             <ul>
               <li>
-                <Icon icon={listOutline} /> <strong>Pridať do playlistu</strong> (pozri nižšie),
+                <strong>Pridať do playlistu</strong> (pozri nižšie),
               </li>
               <li>
-                <Icon icon={createOutline} /> <strong>Upraviť</strong> – zmena názvu, kategórie a podkategórie. Ak
-                vyberiete nový HTML súbor, nahradí sa aj text a akordy. Inak zostanú pôvodné.
+                <strong>Upraviť akordy a text</strong> – oprava akordov a textu priamo v spevníku (pozri nižšie),
               </li>
               <li>
-                <Icon icon={trashOutline} /> <strong>Vymazať</strong> – vymaže pieseň aj s jej nahrávkami a
-                notami a odstráni ju zo všetkých playlistov. Pred vymazaním sa aplikácia opýta na potvrdenie.
+                <strong>Upraviť pieseň</strong> – zmena názvu, kategórie a podkategórie. Ak vyberiete nový HTML
+                súbor z Chordasticu, nahradí sa aj text a akordy. Inak zostanú pôvodné.
+              </li>
+              <li>
+                <strong>Vymazať pieseň</strong> – vymaže pieseň aj s jej nahrávkami a notami a odstráni ju zo
+                všetkých playlistov. Pred vymazaním sa aplikácia opýta na potvrdenie.
               </li>
             </ul>
+          </Section>
+
+          <Section value="edit-chords" title="Úprava akordov a textu (aj v mobile)">
+            <p>
+              Otvorte pieseň a kliknite na <Icon icon={ellipsisVertical} /> → <strong>Upraviť akordy a text</strong>.
+              Hore si vyberiete jeden z dvoch spôsobov:
+            </p>
+            <h3 className="help-step">Akordy – ťukaním (najpohodlnejšie v mobile)</h3>
+            <ul>
+              <li>
+                <strong>Ťuknite na slabiku</strong>, nad ktorú chcete dať akord, alebo priamo na akord, ktorý chcete
+                zmeniť. Vybrané miesto sa zvýrazní a dole sa objaví klávesnica akordov.
+              </li>
+              <li>
+                Najrýchlejšie je ťuknúť na niektorý z <strong>akordov, ktoré už pieseň používa</strong> (prvý riadok
+                klávesnice, najčastejšie sú prvé).
+              </li>
+              <li>
+                Nový akord poskladáte z tónu (C D E F G A H B), znamienka # alebo ♭ a prípony (m, 7, maj7, sus4…).
+                Po stlačení <strong>/</strong> ďalší tón pridá basový tón, napr. D/F#. Tlačidlom ⌨ akord napíšete
+                obyčajnou klávesnicou.
+              </li>
+              <li>
+                Šípkami <Icon icon={chevronBack} /> <Icon icon={chevronForward} /> akord posuniete o jeden znak,{' '}
+                <Icon icon={trashOutline} /> ho vymaže, <Icon icon={checkmarkOutline} /> výber zavrie.
+              </li>
+              <li>
+                Dlhé riadky sa tu nezalamujú – posuňte ich prstom do strany. Zalomenie na stránke piesne sa
+                prispôsobí samo.
+              </li>
+            </ul>
+            <h3 className="help-step">Text – ako v poznámkovom bloku</h3>
+            <p>
+              Celá pieseň ako obyčajný text: akordy na samostatnom riadku nad slabikami, zarovnané medzerami. Tu
+              opravíte aj <strong>preklepy v texte</strong>, pridáte alebo zmažete riadky. Riadok s akordmi smie
+              obsahovať len akordy, inak sa považuje za text.
+            </p>
+            <p>
+              Tlačidlom <Icon icon={arrowUndoOutline} /> vrátite poslednú zmenu. Nič sa neuloží, kým nekliknete na{' '}
+              <strong>Uložiť</strong>. Krížikom <Icon icon={closeOutline} /> úpravy zahodíte. Transpozícia sa v
+              editore neprejaví – vždy upravujete pôvodnú tóninu.
+            </p>
           </Section>
 
           <Section value="files" title="Nahrávky a noty – pridanie, poradie, vymazanie">
@@ -393,7 +447,7 @@ export default function HelpPage() {
             </ul>
             <p>
               Ak má pieseň viac nahrávok alebo nôt, poradie zmeníte potiahnutím za úchyt
-              <Icon icon={reorderThreeOutline} /> vpravo. Ikonou <Icon icon={trashOutline} /> položku vymažete.
+              <Icon icon={reorderThreeOutline} /> pod položkou. Ikonou <Icon icon={trashOutline} /> položku vymažete.
             </p>
           </Section>
 
@@ -403,8 +457,8 @@ export default function HelpPage() {
               názov a vyberte dátum a čas. Predvolená je najbližšia nedeľa o 10:00.
             </p>
             <p>
-              <strong>Pridanie piesne:</strong> otvorte pieseň, hore kliknite na <Icon icon={listOutline} /> a
-              vyberte playlist. Piesne, ktoré už v playliste sú, majú zelenú značku. Prvá karta
+              <strong>Pridanie piesne:</strong> otvorte pieseň, hore kliknite na <Icon icon={ellipsisVertical} /> →{' '}
+              <strong>Pridať do playlistu</strong> a vyberte playlist. Piesne, ktoré už v playliste sú, majú zelenú značku. Prvá karta
               <em> Nový playlist</em> vytvorí nový playlist rovno s touto piesňou.
             </p>
             <p>
