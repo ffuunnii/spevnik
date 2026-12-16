@@ -29,7 +29,7 @@ export default function CategoryPage() {
             <CategoryCard key={sub.id} name={sub.name} color={sub.color} routerLink={`/subcategories/${sub.id}`} />
           ))
         ) : (
-          <SongList songs={categorySongs} emptyText="V tejto kategórii zatiaľ nie sú žiadne piesne." />
+          <SongList showAttachments songs={categorySongs} emptyText="V tejto kategórii zatiaľ nie sú žiadne piesne." />
         )}
       </IonContent>
     </IonPage>

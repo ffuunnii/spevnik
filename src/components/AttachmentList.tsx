@@ -60,25 +60,26 @@ export function AttachmentList({ kind, songId, items }: AttachmentListProps) {
           {items.map((item) => (
             <IonItem key={item.id} lines="none" className={`attachment attachment-${kind}`}>
               <div className="attachment-body">
-                {kind === 'recording' ? (
-                  <>
-                    <span className="attachment-name">{item.name}</span>
+                {kind === 'recording' && <span className="attachment-name">{item.name}</span>}
+                {/* Player (or sheet link) with the admin icons right next to it, never wrapped below. */}
+                <div className="attachment-row">
+                  {kind === 'recording' ? (
                     <audio controls preload="none" src={item.pathtofile} />
-                  </>
-                ) : (
-                  <a className="attachment-name" href={item.pathtofile} target="_blank" rel="noreferrer">
-                    <IonIcon icon={documentTextOutline} aria-hidden="true" />
-                    {item.name}
-                  </a>
-                )}
-                {isAdmin && (
-                  <div className="attachment-admin">
-                    <IonButton fill="clear" size="small" color="medium" aria-label="Vymazať" onClick={() => void remove(item)}>
-                      <IonIcon slot="icon-only" icon={trashOutline} />
-                    </IonButton>
-                    {items.length > 1 && <IonReorder />}
-                  </div>
-                )}
+                  ) : (
+                    <a className="attachment-name" href={item.pathtofile} target="_blank" rel="noreferrer">
+                      <IonIcon icon={documentTextOutline} aria-hidden="true" />
+                      {item.name}
+                    </a>
+                  )}
+                  {isAdmin && (
+                    <>
+                      <IonButton fill="clear" size="small" color="medium" aria-label="Vymazať" onClick={() => void remove(item)}>
+                        <IonIcon slot="icon-only" icon={trashOutline} />
+                      </IonButton>
+                      {items.length > 1 && <IonReorder />}
+                    </>
+                  )}
+                </div>
               </div>
             </IonItem>
           ))}

@@ -18,7 +18,7 @@ export default function SubcategoryPage() {
     <IonPage>
       <PageHeader title={subcategory.name} backHref={`/categories/${subcategory.category_id}`} />
       <IonContent>
-        <SongList songs={subcategorySongs} emptyText="V tejto podkategórii zatiaľ nie sú žiadne piesne." />
+        <SongList showAttachments songs={subcategorySongs} emptyText="V tejto podkategórii zatiaľ nie sú žiadne piesne." />
       </IonContent>
     </IonPage>
   );

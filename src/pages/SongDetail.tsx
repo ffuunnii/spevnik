@@ -1,5 +1,5 @@
-import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonModal, IonPage, useIonActionSheet, useIonRouter } from '@ionic/react';
-import { ellipsisVertical, musicalNote, musicalNoteOutline, optionsOutline } from 'ionicons/icons';
+import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonItem, IonLabel, IonList, IonModal, IonPage, IonPopover, useIonActionSheet, useIonRouter } from '@ionic/react';
+import { createOutline, ellipsisVertical, listOutline, musicalNote, musicalNoteOutline, musicalNotesOutline, optionsOutline, trashOutline } from 'ionicons/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { deleteSong } from '../api';
@@ -13,6 +13,7 @@ import { SongDisplayOptions } from '../components/SongDisplayOptions';
 import { SongText } from '../components/SongText';
 import { DEFAULT_COLOR, useData } from '../context/DataContext';
 import { useSettings } from '../context/SettingsContext';
+import { useIsPhone } from '../hooks/useIsPhone';
 import { useLongPress } from '../hooks/useLongPress';
 import { useConfirm, useNotify } from '../hooks/useNotify';
 import { useTranspose } from '../hooks/useTranspose';
@@ -28,7 +29,10 @@ export default function SongDetail() {
   const notify = useNotify();
   const longPress = useLongPress(toggleFocusMode);
   const [playlistModalOpen, setPlaylistModalOpen] = useState(false);
-  const [optionsOpen, setOptionsOpen] = useState(false);
+  const isPhone = useIsPhone();
+  /** Opened from this click; on wider screens the popover is anchored to the clicked button. */
+  const [optionsEvent, setOptionsEvent] = useState<Event | null>(null);
+  const [actionsEvent, setActionsEvent] = useState<Event | null>(null);
   const [presentActions] = useIonActionSheet();
   const [projectorOpen, setProjectorOpen] = useState(false);
   const [transpose, setTranspose] = useTranspose(id);
@@ -66,17 +70,35 @@ export default function SongDetail() {
     }
   };
 
-  const showActions = () =>
+  const actions = [
+    { text: 'Pridať do playlistu', icon: listOutline, handler: () => setPlaylistModalOpen(true) },
+    { text: 'Upraviť akordy a text', icon: musicalNotesOutline, handler: () => router.push(`/songchords/${song.id}`) },
+    { text: 'Upraviť pieseň', icon: createOutline, handler: () => router.push(`/songedit/${song.id}`) },
+    { text: 'Vymazať pieseň', icon: trashOutline, danger: true, handler: () => void remove() },
+  ];
+
+  // Phones: a sheet from the bottom, within reach of the thumb. Wider screens: a menu under the button.
+  const showActions = (e: Event) => {
+    if (!isPhone) return setActionsEvent(e);
     void presentActions({
       header: song.name,
       buttons: [
-        { text: 'Pridať do playlistu', handler: () => setPlaylistModalOpen(true) },
-        { text: 'Upraviť akordy a text', handler: () => router.push(`/songchords/${song.id}`) },
-        { text: 'Upraviť pieseň', handler: () => router.push(`/songedit/${song.id}`) },
-        { text: 'Vymazať pieseň', role: 'destructive', handler: () => void remove() },
+        ...actions.map((a) => ({ text: a.text, role: a.danger ? 'destructive' : undefined, handler: a.handler })),
         { text: 'Zrušiť', role: 'cancel' },
       ],
     });
+  };
+
+  const displayOptions = (
+    <SongDisplayOptions
+      transpose={transpose}
+      onTranspose={setTranspose}
+      onProjector={() => {
+        setOptionsEvent(null);
+        setProjectorOpen(true);
+      }}
+    />
+  );
 
   return (
     <IonPage>
@@ -86,11 +108,11 @@ export default function SongDetail() {
           backHref={backHref}
           end={
             <>
-              <IonButton onClick={() => setOptionsOpen(true)} aria-label="Zobrazenie">
+              <IonButton onClick={(e) => setOptionsEvent(e.nativeEvent)} aria-label="Zobrazenie">
                 <IonIcon slot="icon-only" icon={optionsOutline} />
               </IonButton>
               <AdminOnly>
-                <IonButton onClick={showActions} aria-label="Viac">
+                <IonButton onClick={(e) => showActions(e.nativeEvent)} aria-label="Viac">
                   <IonIcon slot="icon-only" icon={ellipsisVertical} />
                 </IonButton>
               </AdminOnly>
@@ -98,24 +120,42 @@ export default function SongDetail() {
           }
         />
       )}
-      <IonModal
-        className="auto-sheet"
-        isOpen={optionsOpen}
-        breakpoints={[0, 1]}
-        initialBreakpoint={1}
-        onDidDismiss={() => setOptionsOpen(false)}
+      {isPhone ? (
+        <IonModal
+          className="auto-sheet"
+          isOpen={optionsEvent !== null}
+          breakpoints={[0, 1]}
+          initialBreakpoint={1}
+          onDidDismiss={() => setOptionsEvent(null)}
+        >
+          <div className="inner-content">{displayOptions}</div>
+        </IonModal>
+      ) : (
+        <IonPopover
+          className="song-options-popover"
+          isOpen={optionsEvent !== null}
+          event={optionsEvent}
+          onDidDismiss={() => setOptionsEvent(null)}
+        >
+          {displayOptions}
+        </IonPopover>
+      )}
+      <IonPopover
+        className="song-actions-popover"
+        isOpen={actionsEvent !== null}
+        event={actionsEvent}
+        dismissOnSelect
+        onDidDismiss={() => setActionsEvent(null)}
       >
-        <div className="inner-content">
-          <SongDisplayOptions
-            transpose={transpose}
-            onTranspose={setTranspose}
-            onProjector={() => {
-              setOptionsOpen(false);
-              setProjectorOpen(true);
-            }}
-          />
-        </div>
-      </IonModal>
+        <IonList lines="none">
+          {actions.map((a) => (
+            <IonItem key={a.text} button detail={false} onClick={a.handler}>
+              <IonIcon slot="start" icon={a.icon} color={a.danger ? 'danger' : 'medium'} />
+              <IonLabel color={a.danger ? 'danger' : undefined}>{a.text}</IonLabel>
+            </IonItem>
+          ))}
+        </IonList>
+      </IonPopover>
       {projectorOpen && <Projector songs={projectorSongs} onClose={() => setProjectorOpen(false)} />}
       <IonContent {...longPress}>
         <div className="song-page" style={{ borderLeftColor: color }}>

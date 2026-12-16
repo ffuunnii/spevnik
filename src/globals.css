@@ -30,6 +30,45 @@ ion-item.song-item {
   border-left: 10px solid var(--ion-color-medium);
 }
 
+/* Faded recording / music-sheet icons with a count bubble in category song lists. */
+.attachment-badges {
+  display: flex;
+  gap: 14px;
+  margin-inline-start: 8px;
+}
+
+.attachment-badge {
+  position: relative;
+  display: inline-flex;
+  font-size: 20px;
+  color: var(--ion-color-medium);
+}
+
+.attachment-badge.empty {
+  visibility: hidden;
+}
+
+/* Only the icon is faded; the number stays readable. */
+.attachment-badge ion-icon {
+  opacity: 0.55;
+}
+
+.attachment-badge .count {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--ion-color-medium);
+  color: var(--ion-color-medium-contrast);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
 /* Category and subcategory tiles keep dark text on their pastel colours in both themes. */
 ion-card.category-card ion-card-title {
   color: #222428;
