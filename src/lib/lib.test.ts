@@ -117,9 +117,9 @@ describe('dates', () => {
     expect(formatPlaylistDate('2025-05-11T10:00:00')).toBe('11. 5. 2025 – 10:00');
   });
 
-  it('defaults new playlists to next Sunday 10:00', () => {
-    expect(nextSundayMorning(now)).toBe('2025-05-11T10:00:00');
-    expect(nextSundayMorning(DateTime.fromISO('2025-05-11T08:00:00'))).toBe('2025-05-18T10:00:00');
+  it('defaults new playlists to next Sunday 09:00', () => {
+    expect(nextSundayMorning(now)).toBe('2025-05-11T09:00:00');
+    expect(nextSundayMorning(DateTime.fromISO('2025-05-11T08:00:00'))).toBe('2025-05-18T09:00:00');
   });
 
   it('knows today and the past', () => {

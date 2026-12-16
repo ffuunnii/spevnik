@@ -456,7 +456,7 @@ export default function HelpPage() {
           <Section value="manage-playlists" title="Vytvorenie a úprava playlistu">
             <p>
               <strong>Nový playlist:</strong> na karte Playlisty kliknite na <Icon icon={addOutline} />, zadajte
-              názov a vyberte dátum a čas. Predvolená je najbližšia nedeľa o 10:00.
+              názov a vyberte dátum a čas. Predvolená je najbližšia nedeľa o 9:00.
             </p>
             <p>
               <strong>Pridanie piesne:</strong> otvorte pieseň, hore kliknite na <Icon icon={ellipsisVertical} /> →{' '}

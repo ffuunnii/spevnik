@@ -30,10 +30,10 @@ export function isPast(value: string, now: DateTime<boolean> = DateTime.now()): 
   return parseWallClock(value) < now.startOf('day');
 }
 
-/** Default for a new playlist: the next Sunday (a week ahead if today is Sunday) at 10:00. */
+/** Default for a new playlist: the next Sunday (a week ahead if today is Sunday) at 09:00, the main choir mass. */
 export function nextSundayMorning(now: DateTime<boolean> = DateTime.now()): string {
   const daysAhead = 7 - now.weekday || 7;
-  return toWallClock(now.plus({ days: daysAhead }).set({ hour: 10, minute: 0, second: 0, millisecond: 0 }));
+  return toWallClock(now.plus({ days: daysAhead }).set({ hour: 9, minute: 0, second: 0, millisecond: 0 }));
 }
 
 export function byDateDesc(a: { date: string }, b: { date: string }): number {
