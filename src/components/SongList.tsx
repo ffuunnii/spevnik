@@ -2,6 +2,7 @@ import { IonIcon, IonItem, IonLabel, IonList } from '@ionic/react';
 import { documentTextOutline, headsetOutline } from 'ionicons/icons';
 import { useMemo, type ReactNode } from 'react';
 import { DEFAULT_COLOR, useData } from '../context/DataContext';
+import { cssVars } from '../lib/cssVars';
 import type { Song } from '../types';
 
 interface AttachmentCounts {
@@ -13,6 +14,8 @@ interface SongListItemProps {
   song: Song;
   /** Shows faded icons with the number of recordings and music sheets. */
   counts?: AttachmentCounts;
+  /** Small caps label above the name, e.g. the part of the mass ("ÚVOD"). */
+  overline?: string;
   /** Extra content at the end of the row, e.g. a reorder handle. */
   children?: ReactNode;
 }
@@ -38,13 +41,16 @@ function Badge({ icon, count, label }: { icon: string; count: number; label: str
 }
 
 /** One song row with its category colour on the left edge. */
-export function SongListItem({ song, counts, children }: SongListItemProps) {
+export function SongListItem({ song, counts, overline, children }: SongListItemProps) {
   const { categoryById } = useData();
   const color = categoryById.get(song.category_id)?.color ?? DEFAULT_COLOR;
   const hasBadges = counts && (counts.recordings > 0 || counts.sheets > 0);
   return (
-    <IonItem button routerLink={`/songs/${song.id}`} className="song-item" style={{ borderLeftColor: color }}>
-      <IonLabel>{song.name}</IonLabel>
+    <IonItem button routerLink={`/songs/${song.id}`} className="song-item" style={cssVars({ '--song-color': color })}>
+      <IonLabel>
+        {overline && <span className="song-part">{overline}</span>}
+        {song.name}
+      </IonLabel>
       {hasBadges && (
         <div slot="end" className="attachment-badges">
           {/* Both slots always take their place, so the icons line up in columns down the list. */}

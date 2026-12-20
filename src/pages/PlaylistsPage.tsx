@@ -8,9 +8,11 @@ import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useApiAction, useConfirm } from '../hooks/useNotify';
 import type { Playlist } from '../types';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function PlaylistsPage() {
   const { playlists, loaded, refresh } = useData();
+  usePageTitle('Playlisty');
   const { isAdmin } = useAuth();
   const confirm = useConfirm();
   const run = useApiAction();

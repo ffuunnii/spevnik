@@ -14,6 +14,7 @@ import HelpPage from './pages/HelpPage';
 import LoginPage, { GOOGLE_CLIENT_ID } from './pages/LoginPage';
 import PlaylistAdd from './pages/PlaylistAdd';
 import PlaylistDetail from './pages/PlaylistDetail';
+import PlaylistStepper from './pages/PlaylistStepper';
 import PlaylistsPage from './pages/PlaylistsPage';
 import SearchPage from './pages/SearchPage';
 import SongDetail from './pages/SongDetail';
@@ -56,6 +57,7 @@ function Tabs() {
         <Route path="/songedit/:id" element={<RequireAdmin><SongEdit /></RequireAdmin>} />
         <Route path="/songchords/:id" element={<RequireAdmin><SongChordsEdit /></RequireAdmin>} />
         <Route path="/playlistadd" element={<RequireAdmin><PlaylistAdd /></RequireAdmin>} />
+        <Route path="/playlistguide/:id" element={<RequireAdmin><PlaylistStepper /></RequireAdmin>} />
         <Route path="/" element={<Navigate to="/songs" replace />} />
       </IonRouterOutlet>
       <IonTabBar slot="bottom" id="app-tab-bar" className={focusMode ? 'ion-hide' : undefined}>

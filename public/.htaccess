@@ -3,6 +3,14 @@
   RewriteEngine On
   RewriteBase /
   RewriteRule ^index\.html$ - [L]
+
+  # Link previews: chat apps and search engines don't run the app's JavaScript, so for them a
+  # song or playlist link is answered by share.php with its name in the page's meta tags.
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview|Viber|Pinterest|redditbot|Applebot|Googlebot|bingbot|Embedly|Iframely|vkShare|Mastodon) [NC]
+  RewriteRule ^songs/([0-9]+)/?$ /share.php?type=song&id=$1 [L]
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview|Viber|Pinterest|redditbot|Applebot|Googlebot|bingbot|Embedly|Iframely|vkShare|Mastodon) [NC]
+  RewriteRule ^playlist/([0-9]+)/?$ /share.php?type=playlist&id=$1 [L]
+
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /index.html [L]

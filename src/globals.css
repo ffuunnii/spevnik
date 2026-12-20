@@ -42,7 +42,7 @@
 
 /* Song row with a coloured category stripe. */
 ion-item.song-item {
-  border-left: 10px solid var(--ion-color-medium);
+  border-left: 10px solid var(--song-color, var(--ion-color-medium));
 }
 
 /* Faded recording / music-sheet icons with a count bubble in category song lists. */
@@ -85,6 +85,10 @@ ion-item.song-item {
 }
 
 /* Category and subcategory tiles keep dark text on their pastel colours in both themes. */
+ion-card.category-card {
+  background-color: var(--category-color, var(--ion-color-medium));
+}
+
 ion-card.category-card ion-card-title {
   color: #222428;
   font-size: 1.2rem;
@@ -115,7 +119,14 @@ ion-card.playlist-card .playlist-card-action {
 }
 
 ion-card.playlist-card.past {
-  opacity: 0.5;
+  opacity: 0.55;
+}
+
+/* On a dark card the same fading leaves names too faint to read. */
+@media (prefers-color-scheme: dark) {
+  ion-card.playlist-card.past {
+    opacity: 0.72;
+  }
 }
 
 ion-card.playlist-card.today {
@@ -175,4 +186,9 @@ ion-modal.auto-sheet .inner-content {
   max-height: 80vh;
   overflow: auto;
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Lyrics typed or pasted when adding a song without Chordastic: monospace keeps chord rows above their syllables. */
+ion-textarea.lyrics-input textarea.native-textarea {
+  font-family: var(--song-font);
 }

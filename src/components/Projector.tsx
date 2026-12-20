@@ -10,6 +10,8 @@ interface ProjectorProps {
   songs: Song[];
   /** Index (in `songs`) of the song to start with. */
   startSongIndex?: number;
+  /** Shown before each song's title in the caption, e.g. the part of the mass. */
+  captions?: (string | null)[];
   onClose: () => void;
 }
 
@@ -23,7 +25,7 @@ const CONTROLS_HIDE_MS = 2500;
  * Full-screen lyrics for a projector or TV: white text on black, one stanza at a time,
  * as large as fits. Works with a keyboard, a presenter clicker, a mouse or touch.
  */
-export function Projector({ songs, startSongIndex = 0, onClose }: ProjectorProps) {
+export function Projector({ songs, startSongIndex = 0, captions, onClose }: ProjectorProps) {
   const slides = useMemo(() => buildSlides(songs), [songs]);
   const [index, setIndex] = useState(() => Math.max(0, slides.findIndex((s) => s.songIndex === startSongIndex)));
   const [black, setBlack] = useState(false);
@@ -121,6 +123,7 @@ export function Projector({ songs, startSongIndex = 0, onClose }: ProjectorProps
       </div>
       {!black && (
         <div className="projector-caption">
+          {captions?.[slide.songIndex] && `${captions[slide.songIndex]}: `}
           {slide.title}
           {slide.parts > 1 && ` · ${slide.part}/${slide.parts}`}
           {songs.length > 1 && ` · pieseň ${slide.songIndex + 1}/${songs.length}`}

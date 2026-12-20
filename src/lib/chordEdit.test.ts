@@ -57,7 +57,13 @@ describe('chord editing', () => {
     c = pressAccidental(c, '#');
     expect(c).toBe('F#m/C#');
     expect(pressRoot(c, 'G')).toBe('G');
-    expect(pressAccidental('Am', '♭')).toBe('Am');
+    expect(pressAccidental('Dm', '#')).toBe('D#m');
+    expect(pressAccidental('Am7', '♭')).toBe('A♭m7');
+    expect(pressAccidental('D#m', '#')).toBe('Dm');
+    expect(pressAccidental('F#m', '♭')).toBe('F♭m');
+    expect(pressAccidental('C/G', '#')).toBe('C/G#');
+    expect(pressAccidental('C/', '#')).toBe('C/');
+    expect(pressAccidental('', '#')).toBe('');
     expect(pressSuffix('', 'm')).toBe('');
     expect(pressSuffix('C', '4')).toBe('C4');
     expect(pressSuffix(pressAccidental('F', '#'), '4')).toBe('F#4');

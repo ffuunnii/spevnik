@@ -1,0 +1,243 @@
+/* Liturgical colours: the edge of the playlist card and the dot next to the day. White is drawn gold, so it shows on white. */
+.liturgy-violet { --liturgy-color: #7b3fb0; }
+.liturgy-green { --liturgy-color: #2e8b3e; }
+.liturgy-white { --liturgy-color: #d4a72c; }
+.liturgy-red { --liturgy-color: #c62828; }
+.liturgy-rose { --liturgy-color: #e27aa6; }
+.liturgy-black { --liturgy-color: #444; }
+.liturgy-none { --liturgy-color: var(--ion-color-step-200, var(--ion-background-color-step-200, #ccc)); }
+
+.playlist-summary {
+  margin: 12px;
+  border-radius: 14px;
+  border-left: 8px solid var(--liturgy-color);
+  background: var(--ion-card-background, var(--ion-item-background, var(--ion-background-color, #fff)));
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  color: var(--ion-text-color, #000);
+}
+
+@media (prefers-color-scheme: dark) {
+  .playlist-summary {
+    background: var(--ion-color-step-100, #1e1e1e);
+    box-shadow: none;
+  }
+}
+
+.playlist-summary-body {
+  padding: 12px 14px 14px;
+}
+
+.playlist-summary-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.playlist-summary-name {
+  flex: 1;
+  margin: 2px 0 4px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ion-text-color, #000);
+  overflow-wrap: anywhere;
+}
+
+.playlist-summary-head ion-button {
+  margin: -4px -8px 0 0;
+}
+
+.playlist-summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.9rem;
+  color: var(--ion-color-medium);
+}
+
+.playlist-summary-meta ion-icon {
+  vertical-align: -2px;
+}
+
+.playlist-summary-liturgy {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ion-border-color, rgba(128, 128, 128, 0.25));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.95rem;
+}
+
+.playlist-summary-liturgy .skeleton-short { width: 60%; }
+.playlist-summary-liturgy .skeleton-long { width: 85%; }
+
+.playlist-summary-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.liturgy-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--liturgy-color);
+  align-self: center;
+}
+
+.playlist-summary-season {
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
+}
+
+.playlist-summary-theme {
+  margin: 4px 0;
+  padding: 0 0 0 10px;
+  border-left: 3px solid var(--liturgy-color);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.playlist-summary-row {
+  display: flex;
+  gap: 10px;
+  line-height: 1.35;
+}
+
+.playlist-summary-label {
+  flex: 0 0 4.6em;
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
+  padding-top: 1px;
+}
+
+.playlist-summary-row a {
+  color: var(--ion-color-primary);
+  text-decoration: none;
+}
+
+.playlist-summary-row a ion-icon {
+  vertical-align: -2px;
+}
+
+/* Admin buttons under the card. */
+.playlist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 12px 4px;
+}
+
+/* Mass part over the first song of a part ("ÚVOD", "PRIJÍMANIE"…). */
+.song-part {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
+  margin-bottom: 1px;
+}
+
+/* Song picker (burst add and the mass stepper). */
+.song-picker-filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 12px 8px;
+  scrollbar-width: none;
+}
+
+.song-picker-filters ion-chip {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.song-picker-note {
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+  white-space: nowrap;
+}
+
+.song-picker-note.highlight {
+  color: var(--ion-color-success);
+  font-weight: 600;
+}
+
+.song-picker-item.in-playlist {
+  opacity: 0.55;
+}
+
+/* Mass stepper. */
+.stepper-progress {
+  display: flex;
+  gap: 3px;
+  padding: 0 12px;
+}
+
+.stepper-progress span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ion-color-step-200, rgba(128, 128, 128, 0.3));
+}
+
+.stepper-progress span.done {
+  background: var(--ion-color-primary);
+}
+
+.stepper-progress span.current {
+  background: var(--ion-color-primary-tint);
+}
+
+.stepper-head {
+  padding: 10px 16px 4px;
+}
+
+.stepper-head h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.stepper-head p {
+  margin: 4px 0 0;
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.stepper-day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+  padding: 6px 16px 0;
+}
+
+.stepper-review-empty {
+  color: var(--ion-color-medium);
+  font-style: italic;
+}
+
+.stepper-footer ion-toolbar {
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
+
+.stepper-buttons {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.stepper-buttons ion-button {
+  flex: 1;
+  margin: 0;
+}
+
+.pointer-events-none {
+  pointer-events: none;
+}

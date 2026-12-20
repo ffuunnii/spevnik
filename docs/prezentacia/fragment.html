@@ -1,0 +1,322 @@
+<!-- Spevník 2.1 – prezentácia. Vložte celé do bloku „Vlastné HTML“ vo WordPresse (sbb.sk/spevnik).
+     Zdroj: docs/prezentacia/fragment.html + img/. Verzia s vloženými obrázkami (tú vložte): python docs/prezentacia/build.py → docs/prezentacia/spevnik-wordpress.html -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+.spv{--blue:#0054e9;--deep:#0a2a6b;--ink:#10223a;--soft:#eef3ff;--acc:#ff7a1a;--line:#d9e2f2;
+  color:var(--ink);background:#fff;font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  margin:0 auto;overflow-x:clip;text-align:left;-webkit-text-size-adjust:100%}
+.spv *{box-sizing:border-box;min-width:0}
+.spv h2,.spv h3,.spv .spv-title{font-family:Outfit,Inter,system-ui,sans-serif;line-height:1.1;color:inherit;margin:0;letter-spacing:0;text-transform:none}
+.spv p{margin:0 0 12px}
+.spv a{color:inherit}
+.spv img{max-width:100%;height:auto;display:block;border:0;box-shadow:none}
+.spv .spv-band{padding:clamp(32px,6vw,72px) max(4vw,16px)}
+.spv .spv-wrap{max-width:1180px;margin:0 auto}
+
+/* hero */
+.spv .spv-hero{background:linear-gradient(160deg,var(--deep) 0%,#0b3a94 100%);color:#fff}
+.spv .spv-hero .spv-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:center}
+.spv .spv-kicker{display:inline-block;font:600 13px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:7px 12px;border-radius:99px;background:#ffffff1f;color:#ffd6b3;margin-bottom:16px}
+.spv .spv-title{font-size:clamp(38px,5.4vw,60px);font-weight:600}
+.spv .spv-lead{font-size:clamp(17px,1.7vw,20px);color:#d6e2ff;margin:18px 0 26px;max-width:34em}
+.spv .spv-btns{display:flex;flex-wrap:wrap;gap:12px}
+.spv .spv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font-weight:600;text-decoration:none;background:var(--acc);color:#1b0d00}
+.spv .spv-btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffffff66}
+.spv .spv-btn:focus-visible,.spv .spv-repo:focus-visible,.spv .spv-shots:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.spv .spv-stats{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:12px 36px;margin-top:30px;padding-top:22px;border-top:1px solid #ffffff2e}
+.spv .spv-stats b{display:block;font:600 30px/1 Outfit,Inter,sans-serif;color:#fff}
+.spv .spv-stats span{font-size:14px;color:#b9c9f0}
+.spv .spv-phones{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;max-width:520px;justify-self:center;width:100%}
+.spv .spv-phone{border-radius:30px;overflow:hidden;background:#000;padding:7px;box-shadow:0 24px 48px #00000059}
+.spv .spv-phone img{border-radius:23px}
+.spv .spv-phones .spv-phone:last-child{margin-top:48px}
+
+/* section headings */
+.spv .spv-h{font-size:clamp(28px,3.6vw,42px);font-weight:600;margin-bottom:10px}
+.spv .spv-sub{color:#4a5b75;max-width:42em;margin-bottom:28px;font-size:clamp(16px,1.5vw,18px)}
+
+/* what's new: big rows with a screenshot */
+.spv .spv-new{display:grid;gap:clamp(36px,5vw,64px)}
+.spv .spv-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.spv .spv-row:nth-child(even) .spv-row-shot{order:-1}
+.spv .spv-row h3{font-size:clamp(22px,2.4vw,30px);font-weight:600;margin-bottom:10px}
+.spv .spv-row p{color:#33445e}
+.spv .spv-row ul{margin:0;padding-left:20px;color:#33445e}
+.spv .spv-row li{margin:0 0 6px}
+.spv .spv-row-shot{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:460px;justify-self:center;width:100%}
+.spv .spv-row-shot.one{grid-template-columns:1fr;max-width:250px}
+.spv .spv-row-shot img{border-radius:20px;border:1px solid var(--line);background:#fff;box-shadow:0 14px 32px #10223a1f}
+.spv .spv-tag{display:inline-block;font:600 12px/1 Inter,sans-serif;padding:5px 9px;border-radius:99px;background:var(--acc);color:#1b0d00;margin-bottom:10px}
+.spv .spv-colors{display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0 12px;padding:0;list-style:none;font-size:14px;color:#33445e}
+.spv .spv-colors li{display:flex;align-items:center;gap:6px;margin:0}
+.spv .spv-colors i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.spv .c-violet{background:#7b3fb0}.spv .c-green{background:#2e8b3e}.spv .c-gold{background:#d4a72c}.spv .c-red{background:#c62828}.spv .c-rose{background:#e27aa6}
+
+/* small feature cards */
+.spv .spv-feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.spv .spv-feat{background:var(--soft);border-radius:16px;padding:18px 20px}
+.spv .spv-feat h3{font-size:19px;font-weight:600;margin-bottom:6px}
+.spv .spv-feat p{margin:0;font-size:15px;color:#33445e}
+.spv .spv-feat.new h3::after{content:"nové";margin-left:8px;font:600 12px/1 Inter,sans-serif;padding:4px 8px;border-radius:99px;background:var(--acc);color:#1b0d00;vertical-align:3px}
+
+/* gallery */
+.spv .spv-gal{background:var(--soft)}
+.spv .spv-shots{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.spv .spv-shots figure{flex:0 0 min(240px,68vw);margin:0;scroll-snap-align:start}
+.spv .spv-shots figure.wide{flex-basis:min(560px,88vw)}
+.spv .spv-shots img{border-radius:18px;border:1px solid var(--line);background:#fff}
+.spv .spv-shots figcaption{font-size:14px;color:#4a5b75;margin-top:8px}
+
+/* steps */
+.spv .spv-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:clamp(24px,4vw,48px)}
+.spv .spv-steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.spv .spv-steps li{counter-increment:s;position:relative;padding:0 0 16px 48px;margin:0}
+.spv .spv-steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font:600 16px/32px Outfit,Inter,sans-serif;text-align:center}
+.spv .spv-steps b{display:block}
+.spv .spv-box{border:2px solid var(--line);border-radius:18px;padding:22px 24px}
+.spv .spv-box h3{font-size:22px;font-weight:600;margin-bottom:10px}
+.spv .spv-box p:last-child{margin:0}
+
+/* developers */
+.spv .spv-dev{background:var(--ink);color:#dfe7f5}
+.spv .spv-dev .spv-h{color:#fff}
+.spv .spv-dev .spv-sub{color:#a9b8d3}
+.spv .spv-repos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin-top:8px}
+.spv .spv-repo{display:block;text-decoration:none;border-radius:14px;padding:16px 18px;background:#ffffff12;color:#fff}
+.spv .spv-repo b{display:block;font:600 18px/1.3 Outfit,Inter,sans-serif}
+.spv .spv-repo span{font-size:14px;color:#a9b8d3}
+.spv .spv-repo:hover{background:#ffffff22}
+
+/* tablets */
+@media (max-width:900px){
+  .spv .spv-hero .spv-wrap{grid-template-columns:1fr}
+  .spv .spv-phones{max-width:440px}
+  .spv .spv-row{grid-template-columns:1fr}
+  .spv .spv-row:nth-child(even) .spv-row-shot{order:0}
+}
+/* phones */
+@media (max-width:560px){
+  .spv{font-size:15.5px}
+  .spv .spv-band{padding:36px 18px}
+  .spv .spv-btns{flex-direction:column}
+  .spv .spv-btn{width:100%}
+  .spv .spv-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+  .spv .spv-phones{gap:10px}
+  .spv .spv-phones .spv-phone:last-child{margin-top:28px}
+  .spv .spv-phone{border-radius:22px;padding:5px}
+  .spv .spv-phone img{border-radius:18px}
+  .spv .spv-row-shot{gap:10px}
+  .spv .spv-row-shot img{border-radius:14px}
+  .spv .spv-feats{grid-template-columns:1fr}
+  .spv .spv-box{padding:18px}
+}
+@media (prefers-reduced-motion:no-preference){.spv .spv-btn,.spv .spv-repo{transition:background .15s}.spv .spv-shots{scroll-behavior:smooth}}
+</style>
+
+<div class="spv">
+  <section class="spv-band spv-hero">
+    <div class="spv-wrap">
+      <div>
+        <span class="spv-kicker">Nové: sprievodca omšou a liturgický kalendár</span>
+        <h2 class="spv-title">Spevník 2.1</h2>
+        <p class="spv-lead">
+          Piesne s akordmi, nahrávky hlasov, noty a playlisty na sväté omše – v mobile, na počítači aj na
+          projektore. Teraz aj s liturgickým dňom pri každej omši a sprievodcom, ktorý s vami poskladá celú omšu.
+          Zadarmo a bez registrácie.
+        </p>
+        <div class="spv-btns">
+          <a class="spv-btn" href="https://spevnik.sbb.sk">Otvoriť spevník</a>
+          <a class="spv-btn ghost" href="https://spevnik.sbb.sk/pomoc">Návod na používanie</a>
+        </div>
+        <div class="spv-stats">
+          <div><b>355</b><span>piesní</span></div>
+          <div><b>13</b><span>kategórií</span></div>
+          <div><b>370</b><span>nahrávok hlasov</span></div>
+          <div><b>100+</b><span>playlistov</span></div>
+        </div>
+      </div>
+      <div class="spv-phones">
+        <div class="spv-phone"><img src="img/playlist.png" alt="Playlist na 3. adventnú nedeľu s ružovým pásom, žalmom a myšlienkou omše" width="390" height="844"></div>
+        <div class="spv-phone"><img src="img/sprievodca.png" alt="Sprievodca omšou: výber piesne na úvod s dátumom, kedy sa naposledy spievala" width="390" height="844"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spv-band">
+    <div class="spv-wrap">
+      <h2 class="spv-h">Čo je nové vo verzii 2.1</h2>
+      <p class="spv-sub">
+        Príprava nedeľnej omše zaberie pár minút. Spevník pozná liturgický kalendár, vie, ktoré piesne sa kam
+        hodia, a pamätá si, čo ste spievali minule.
+      </p>
+
+      <div class="spv-new">
+        <article class="spv-row">
+          <div>
+            <span class="spv-tag">nové</span>
+            <h3>Prehľad omše podľa liturgického kalendára</h3>
+            <p>
+              Každý playlist má hore kartu s liturgickým dňom podľa kalendára KBS: názov dňa, obdobie, žalm s
+              refrénom, odkaz na čítania a <strong>myšlienku omše</strong> – verš pred evanjeliom. Farebný pás
+              na okraji ukazuje liturgickú farbu:
+            </p>
+            <ul class="spv-colors" aria-label="Liturgické farby">
+              <li><i class="c-violet"></i>advent a pôst</li>
+              <li><i class="c-green"></i>cez rok</li>
+              <li><i class="c-gold"></i>Vianoce a Veľká noc</li>
+              <li><i class="c-red"></i>mučeníci, Turíce</li>
+              <li><i class="c-rose"></i>Gaudete, Laetare</li>
+            </ul>
+            <p>Na karte vidíte aj to, kto playlist pripravil.</p>
+          </div>
+          <div class="spv-row-shot one">
+            <img src="img/playlist.png" alt="Karta playlistu s liturgickým dňom, žalmom a myšlienkou omše" width="390" height="844" loading="lazy">
+          </div>
+        </article>
+
+        <article class="spv-row">
+          <div>
+            <span class="spv-tag">nové</span>
+            <h3>Sprievodca omšou</h3>
+            <p>
+              Po vytvorení playlistu vás sprievodca prevedie omšou krok za krokom: Úvod, Pane zmiluj sa, Glória,
+              Žalm, Aleluja, Obetovanie, Svätý, Otče náš, Baránok Boží, Prijímanie a Záver.
+            </p>
+            <ul>
+              <li>Pri každej časti ponúkne piesne, ktoré sa k nej hodia – aj adventné, vianočné či pôstne podľa obdobia.</li>
+              <li>Ukáže, kedy sa pieseň spievala naposledy, aby sa neopakovala každý týždeň.</li>
+              <li>Vie, že v advente a pôste sa Glória nespieva a v pôste sa namiesto Aleluja spieva Chvála Ti, Kriste.</li>
+              <li>Pri žalme zvýrazní žalm dňa, ak ho spevník má.</li>
+            </ul>
+          </div>
+          <div class="spv-row-shot">
+            <img src="img/sprievodca.png" alt="Sprievodca omšou, krok Úvod" width="390" height="844" loading="lazy">
+            <img src="img/prehlad.png" alt="Prehľad omše pred uložením" width="390" height="844" loading="lazy">
+          </div>
+        </article>
+
+        <article class="spv-row">
+          <div>
+            <span class="spv-tag">nové</span>
+            <h3>Vygenerovať omšu 🎲</h3>
+            <p>
+              Pre zábavu aj pre inšpiráciu: jedným ťuknutím spevník poskladá celú omšu sám. Uprednostní piesne,
+              ktoré zbor v danej časti rád spieva, piesne aktuálneho obdobia, a vynechá tie z posledných troch
+              týždňov. Výsledok si potom upravíte podľa seba.
+            </p>
+            <h3>Viac piesní naraz</h3>
+            <p>
+              V playliste stačí kliknúť na <em>Pridať piesne</em>, vyhľadať a zaškrtnúť – bez prechádzania
+              piesní jednu po druhej. Playlist môžete aj premenovať, zmeniť mu dátum alebo ho duplikovať na
+              ďalšiu nedeľu.
+            </p>
+          </div>
+          <div class="spv-row-shot one">
+            <img src="img/pridanie.png" alt="Pridanie viacerých piesní do playlistu so zaškrtnutím" width="390" height="844" loading="lazy">
+          </div>
+        </article>
+
+        <article class="spv-row">
+          <div>
+            <span class="spv-tag">nové</span>
+            <h3>Nová pieseň len z textu</h3>
+            <p>
+              Pieseň už netreba pripravovať v inom programe. Vložte alebo napíšte text a po uložení ťuknite nad
+              slabiku, kam patrí akord. Ide to aj v mobile. Text, ktorý už má akordy nad riadkami, spevník
+              rozpozná sám.
+            </p>
+            <h3>Lepšia klávesnica akordov</h3>
+            <p>
+              Všetky číslice 0–9, znamienko <strong>-</strong> pre znížené tóny (A4-3, C7-5) a krížik či béčko
+              môžete stlačiť kedykoľvek – z Dm sa stane D#m.
+            </p>
+          </div>
+          <div class="spv-row-shot">
+            <img src="img/text.png" alt="Pridanie piesne vložením textu" width="390" height="844" loading="lazy">
+            <img src="img/akordy.png" alt="Klávesnica akordov s číslicami a znamienkami" width="390" height="844" loading="lazy">
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="spv-band spv-gal">
+    <div class="spv-wrap">
+      <h2 class="spv-h">Všetko, čo spevník vie</h2>
+      <p class="spv-sub">Funkcie z verzie 2.0, ktoré ostávajú – a pár drobností navyše.</p>
+      <div class="spv-feats">
+        <div class="spv-feat new"><h3>Náhľad odkazu</h3><p>Pošlite pieseň alebo playlist cez WhatsApp či Messenger – správa ukáže názov piesne, kategóriu a začiatok textu.</p></div>
+        <div class="spv-feat"><h3>Transpozícia</h3><p>Posuňte akordy o poltón vyššie či nižšie. Spevník si pre každú pieseň pamätá, ako ste ju naposledy hrali.</p></div>
+        <div class="spv-feat"><h3>Projektor</h3><p>Text piesne alebo celého playlistu na celú obrazovku, po slohách – teraz aj s názvom časti omše. Ovládanie šípkami, klikačom aj myšou.</p></div>
+        <div class="spv-feat"><h3>Veľkosť písma</h3><p>Väčšie písmo pre tých, čo hrajú z diaľky, menšie pre dlhé piesne. Akordy sa dajú aj úplne skryť.</p></div>
+        <div class="spv-feat"><h3>Hľadanie bez diakritiky</h3><p>Nemusíte písať diakritiku ani dodržať poradie slov – „baranok bozi“ nájde aj „Baránok Boží“.</p></div>
+        <div class="spv-feat"><h3>Nahrávky a noty</h3><p>Pri piesňach si vypočujete jednotlivé hlasy (soprán, alt…) a otvoríte noty.</p></div>
+        <div class="spv-feat"><h3>Režim na hranie</h3><p>Podržaním prsta na texte zmiznú všetky lišty a ostane len pieseň.</p></div>
+        <div class="spv-feat"><h3>Ako aplikácia</h3><p>Pridajte si spevník na plochu telefónu. Naposledy načítané piesne fungujú aj bez signálu.</p></div>
+        <div class="spv-feat"><h3>Tmavý režim</h3><p>Večer sa spevník prispôsobí tmavému režimu telefónu a neoslňuje.</p></div>
+        <div class="spv-feat"><h3>Pomocník po slovensky</h3><p>Podrobný návod priamo v aplikácii – pre spevákov, hudobníkov aj správcov.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spv-band">
+    <div class="spv-wrap">
+      <h2 class="spv-h">Ako to vyzerá</h2>
+      <p class="spv-sub">Posúvajte do strany.</p>
+      <div class="spv-shots" tabindex="0" role="region" aria-label="Snímky obrazovky">
+        <figure><img src="img/playlist.png" alt="Playlist s liturgickým prehľadom" width="390" height="844" loading="lazy"><figcaption>Playlist s liturgickým dňom</figcaption></figure>
+        <figure><img src="img/prehlad.png" alt="Prehľad omše zo sprievodcu" width="390" height="844" loading="lazy"><figcaption>Omša zo sprievodcu</figcaption></figure>
+        <figure class="wide"><img src="img/projektor.png" alt="Projektor so slohou piesne Tichá noc na čiernom pozadí" width="1280" height="720" loading="lazy"><figcaption>Projektor – sloha po slohe</figcaption></figure>
+        <figure><img src="img/transpozicia.png" alt="Ponuka zobrazenia s transpozíciou +2" width="390" height="844" loading="lazy"><figcaption>Transpozícia a veľkosť písma</figcaption></figure>
+        <figure><img src="img/akordy.png" alt="Editor akordov" width="390" height="844" loading="lazy"><figcaption>Editor akordov v mobile</figcaption></figure>
+        <figure><img src="img/hladanie.png" alt="Výsledky hľadania baranok bozi" width="390" height="844" loading="lazy"><figcaption>Hľadanie bez diakritiky</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="spv-band spv-gal">
+    <div class="spv-wrap spv-cols">
+      <div>
+        <h2 class="spv-h">Ako začať</h2>
+        <ol class="spv-steps">
+          <li><b>Otvorte spevnik.sbb.sk</b>v ľubovoľnom prehliadači – v mobile, tablete aj počítači. Netreba sa registrovať.</li>
+          <li><b>Pridajte si ho na plochu</b>Android (Chrome): ponuka ⋮ → <em>Pridať na plochu</em>. iPhone (Safari): tlačidlo Zdieľať → <em>Pridať na plochu</em>.</li>
+          <li><b>Nájdite pieseň</b>podľa kategórie, alebo cez Hľadať – stačí pár slov z názvu.</li>
+          <li><b>Nastavte si ju</b>ikonou vpravo hore: transpozícia, veľkosť písma, akordy, projektor.</li>
+        </ol>
+        <p>Všetko ostatné nájdete v <a href="https://spevnik.sbb.sk/pomoc">Pomocníkovi</a>.</p>
+      </div>
+      <div class="spv-box">
+        <h3>Chcete pridávať piesne a playlisty?</h3>
+        <p>
+          Čítať a počúvať môže každý. Upravovať spevník – pridávať piesne, nahrávky, noty a pripravovať playlisty
+          na omše – môžu správcovia, ktorých povolíme.
+        </p>
+        <p>
+          Napíšte nám e-mailovú adresu svojho <strong>Google účtu</strong> (napr. Gmail) a pre koho playlisty
+          pripravujete. Po pridaní sa prihlásite v spevníku na karte <em>Prihlásiť</em> tlačidlom
+          <em>Prihlásiť sa cez Google</em>.
+        </p>
+        <p><strong>Kontakt:</strong> <a href="mailto:ffuunni@gmail.com">ffuunni@gmail.com</a></p>
+        <p>Novú pieseň pridáte vložením textu priamo v spevníku, alebo z programu Chordastic – postup je v
+          Pomocníkovi v časti <em>Pridanie novej piesne</em>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="spv-band spv-dev">
+    <div class="spv-wrap">
+      <h2 class="spv-h">Pre vývojárov</h2>
+      <p class="spv-sub">
+        Spevník je webová aplikácia (PWA) v Reacte 19 a Ionicu 9, napísaná v TypeScripte. Dáta poskytuje
+        malé API na Verceli nad databázou PostgreSQL; liturgický deň berie z kalendára KBS (lc.kbs.sk).
+        Zdrojový kód je na GitHube – nápady a opravy sú vítané.
+      </p>
+      <div class="spv-repos">
+        <a class="spv-repo" href="https://github.com/ffuunnii/spevnik"><b>ffuunnii/spevnik</b><span>Aplikácia – React, Ionic, Vite</span></a>
+        <a class="spv-repo" href="https://github.com/ffuunnii/spevnik-api"><b>ffuunnii/spevnik-api</b><span>API – Vercel, Node.js, PostgreSQL</span></a>
+      </div>
+    </div>
+  </section>
+</div>

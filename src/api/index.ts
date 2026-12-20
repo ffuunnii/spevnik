@@ -1,4 +1,4 @@
-import type { AppData, AttachmentKind, Playlist, Song, User } from '../types';
+import type { AppData, AttachmentKind, Liturgy, Playlist, Song, User } from '../types';
 import { api } from './client';
 
 export { errorMessage } from './client';
@@ -16,11 +16,15 @@ export const updateSong = (song: Partial<Song> & { id: number }) =>
 export const deleteSong = (id: number) => api.post('/delete?type=song', { id });
 
 // Playlists
-export const addPlaylist = (playlist: Pick<Playlist, 'name' | 'date' | 'song_ids'>) =>
+export const addPlaylist = (playlist: Pick<Playlist, 'name' | 'date' | 'song_ids' | 'parts'>) =>
   api.post<Playlist>('/add?type=playlist', playlist).then((r) => r.data);
 export const updatePlaylist = (playlist: Partial<Playlist> & { id: number }) =>
   api.post<Playlist>('/update?type=playlist', playlist).then((r) => r.data);
 export const deletePlaylist = (id: number) => api.post('/delete?type=playlist', { id });
+
+/** The liturgical day for a mass at `date` (wall clock); null when lc.kbs.sk can't be read. */
+export const fetchLiturgy = (date: string) =>
+  api.get<Liturgy | null>('/get', { params: { type: 'liturgy', date: date.slice(0, 16) } }).then((r) => r.data);
 
 // Recordings and music sheets
 export function uploadAttachment(

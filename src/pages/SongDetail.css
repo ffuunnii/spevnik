@@ -3,11 +3,12 @@
   flex-direction: column;
   align-items: center;
   min-height: 100%;
-  border-left: 5px solid var(--ion-color-medium);
+  border-left: 5px solid var(--song-color, var(--ion-color-medium));
   padding-bottom: 88px; /* room for the chords button */
 }
 
 .song-text-box {
+  font-size: calc(var(--font-scale, 1) * 1em);
   position: relative;
   width: 100%;
   display: flex;

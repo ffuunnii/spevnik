@@ -3,6 +3,7 @@ import { addOutline } from 'ionicons/icons';
 import { updatePlaylist } from '../api';
 import { useData } from '../context/DataContext';
 import { useApiAction, useNotify } from '../hooks/useNotify';
+import { appendSongs, fromItems, toItems } from '../lib/playlistItems';
 import type { Playlist, Song } from '../types';
 import { PlaylistCard } from './PlaylistCard';
 
@@ -26,7 +27,7 @@ export function AddToPlaylistModal({ song, isOpen, onClose }: AddToPlaylistModal
     const added = await run(
       'Pridávam do playlistu…',
       async () => {
-        await updatePlaylist({ id: playlist.id, song_ids: [...playlist.song_ids, song.id] });
+        await updatePlaylist({ id: playlist.id, ...fromItems(appendSongs(toItems(playlist), [song.id])) });
         await refresh();
       },
       `Pridané do playlistu „${playlist.name}“`,

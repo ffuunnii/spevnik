@@ -6,11 +6,13 @@ import { LoadingOrNotFound } from '../components/NotFound';
 import { PageHeader } from '../components/PageHeader';
 import { SongList } from '../components/SongList';
 import { useData } from '../context/DataContext';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function CategoryPage() {
   const id = Number(useParams().id);
   const { categoryById, songs, subcategories } = useData();
   const category = categoryById.get(id);
+  usePageTitle(category?.name);
 
   const categorySongs = useMemo(() => songs.filter((s) => s.category_id === id), [songs, id]);
   const categorySubcategories = useMemo(() => subcategories.filter((s) => s.category_id === id), [subcategories, id]);

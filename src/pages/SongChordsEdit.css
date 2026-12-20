@@ -140,6 +140,12 @@
   justify-content: center;
 }
 
+.chord-keys.digits .key {
+  min-width: 0;
+  flex: 1 1 0;
+  padding: 0;
+}
+
 .chord-keys .key:active {
   background: rgba(var(--ion-color-primary-rgb), 0.2);
 }

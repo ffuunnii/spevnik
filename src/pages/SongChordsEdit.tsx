@@ -26,6 +26,7 @@ import { layoutChords, moveChord, pressAccidental, pressRoot, pressSuffix, setCh
 import { contentToText, textToContent } from '../lib/chordText';
 import type { Line } from '../types';
 import './SongChordsEdit.css';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 type Mode = 'chords' | 'text';
 
@@ -36,8 +37,10 @@ interface Selection {
 }
 
 const ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'H', 'B'];
-/** Short endings next to the accidentals: minor and the plain numbers (C4, D2, A6, E9…). */
-const NUMBERS = ['m', '2', '4', '6', '7', '9'];
+/** Minor and the lowering sign next to the accidentals (Dm, A4-3, C7-5). */
+const MARKS = ['m', '-'];
+/** Every digit, so chords like C5, D11 or A4-3 can be built. */
+const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 const SUFFIXES = ['maj7', 'sus2', 'sus4', 'add9', 'dim', '/'];
 /** Free cells after the end of a line, so a chord can go after the last syllable. */
 const LINE_PADDING = 4;
@@ -52,6 +55,7 @@ export default function SongChordsEdit() {
   const run = useApiAction();
   const confirm = useConfirm();
   const song = songById.get(id);
+  usePageTitle(song ? `Akordy – ${song.name}` : undefined);
 
   const [initFor, setInitFor] = useState<number | null>(null);
   const [original, setOriginal] = useState<Line[]>([]);
@@ -280,7 +284,14 @@ export default function SongChordsEdit() {
           <div className="chord-keys">
             <button type="button" className="key" onClick={() => setValue(pressAccidental(value, '#'))}>#</button>
             <button type="button" className="key" onClick={() => setValue(pressAccidental(value, '♭'))}>♭</button>
-            {NUMBERS.map((s) => (
+            {MARKS.map((s) => (
+              <button key={s} type="button" className="key" onClick={() => setValue(pressSuffix(value, s))}>
+                {s}
+              </button>
+            ))}
+          </div>
+          <div className="chord-keys digits">
+            {DIGITS.map((s) => (
               <button key={s} type="button" className="key" onClick={() => setValue(pressSuffix(value, s))}>
                 {s}
               </button>

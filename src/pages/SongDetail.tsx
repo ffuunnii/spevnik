@@ -1,6 +1,6 @@
 import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonItem, IonLabel, IonList, IonModal, IonPage, IonPopover, useIonActionSheet, useIonRouter } from '@ionic/react';
 import { createOutline, ellipsisVertical, listOutline, musicalNote, musicalNoteOutline, musicalNotesOutline, optionsOutline, trashOutline } from 'ionicons/icons';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { deleteSong } from '../api';
 import { AddToPlaylistModal } from '../components/AddToPlaylistModal';
@@ -16,7 +16,9 @@ import { useSettings } from '../context/SettingsContext';
 import { useIsPhone } from '../hooks/useIsPhone';
 import { useLongPress } from '../hooks/useLongPress';
 import { useApiAction, useConfirm } from '../hooks/useNotify';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { useTranspose } from '../hooks/useTranspose';
+import { cssVars } from '../lib/cssVars';
 import { formatSemitones, transposeChord } from '../lib/transpose';
 import './SongDetail.css';
 
@@ -49,9 +51,7 @@ export default function SongDetail() {
   );
   const projectorSongs = useMemo(() => (song ? [song] : []), [song]);
 
-  useEffect(() => {
-    if (song) document.title = `${song.name} – Spevník`;
-  }, [song]);
+  usePageTitle(song?.name);
 
   if (!song) return <LoadingOrNotFound notFoundText="Pieseň sa nenašla." backHref="/songs" />;
 
@@ -159,7 +159,7 @@ export default function SongDetail() {
       </IonPopover>
       {projectorOpen && <Projector songs={projectorSongs} onClose={() => setProjectorOpen(false)} />}
       <IonContent {...longPress}>
-        <div className="song-page" style={{ borderLeftColor: color }}>
+        <div className="song-page" style={cssVars({ '--song-color': color })}>
           {transpose !== 0 && (
             <div className="transpose-note">
               Transpozícia {formatSemitones(transpose)} ·{' '}

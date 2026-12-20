@@ -1,17 +1,46 @@
-import { IonButton, IonContent, IonIcon, IonItemOption, IonItemOptions, IonItemSliding, IonList, IonPage, IonReorder, IonReorderGroup, type ReorderEndCustomEvent } from '@ionic/react';
-import { easelOutline, ellipsisVertical, removeCircleOutline } from 'ionicons/icons';
+import {
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonItem,
+  IonItemOption,
+  IonItemOptions,
+  IonItemSliding,
+  IonLabel,
+  IonList,
+  IonPage,
+  IonPopover,
+  IonReorder,
+  IonReorderGroup,
+  useIonActionSheet,
+  useIonRouter,
+  type ReorderEndCustomEvent,
+} from '@ionic/react';
+import { addOutline, copyOutline, createOutline, easelOutline, ellipsisVertical, removeCircleOutline, sparklesOutline } from 'ionicons/icons';
 import { useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { updatePlaylist } from '../api';
+import { addPlaylist, updatePlaylist } from '../api';
 import { LoadingOrNotFound } from '../components/NotFound';
 import { PageHeader } from '../components/PageHeader';
+import { PlaylistFormModal } from '../components/PlaylistFormModal';
+import { PlaylistSummary } from '../components/PlaylistSummary';
 import { Projector } from '../components/Projector';
 import { SongListItem } from '../components/SongList';
+import { SongPickerModal } from '../components/SongPicker';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
+import { useIsPhone } from '../hooks/useIsPhone';
+import { useLiturgy } from '../hooks/useLiturgy';
 import { useApiAction, useConfirm } from '../hooks/useNotify';
-import { formatPlaylistDate } from '../lib/dates';
-import type { Song } from '../types';
+import { usePageTitle } from '../hooks/usePageTitle';
+import { nextSundayMorning } from '../lib/dates';
+import { PART_LABELS } from '../lib/massParts';
+import { appendSongs, fromItems, moveItem, removeItemAt, toItems, type PlaylistItem } from '../lib/playlistItems';
+import type { Playlist, Song } from '../types';
+
+interface Row extends PlaylistItem {
+  song: Song;
+}
 
 export default function PlaylistDetail() {
   const id = Number(useParams().id);
@@ -19,24 +48,43 @@ export default function PlaylistDetail() {
   const { isAdmin } = useAuth();
   const run = useApiAction();
   const confirm = useConfirm();
+  const router = useIonRouter();
+  const isPhone = useIsPhone();
+  const [presentActions] = useIonActionSheet();
   const listRef = useRef<HTMLIonListElement>(null);
   const [projectorOpen, setProjectorOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [form, setForm] = useState<'edit' | 'duplicate' | null>(null);
+  const [menuEvent, setMenuEvent] = useState<Event | null>(null);
   const playlist = playlistById.get(id);
+  const liturgy = useLiturgy(playlist?.date);
+  usePageTitle(playlist?.name);
 
-  // In playlist order; ids of songs that no longer exist are skipped.
-  const songs = useMemo(
-    () => (playlist?.song_ids ?? []).map((sid) => songById.get(sid)).filter((s): s is Song => s !== undefined),
+  // In playlist order, with each song's mass part. Songs that no longer exist are left out
+  // (and dropped from the playlist with the next change).
+  const rows = useMemo<Row[]>(
+    () =>
+      playlist
+        ? toItems(playlist).flatMap((item) => {
+            const song = songById.get(item.songId);
+            return song ? [{ ...item, song }] : [];
+          })
+        : [],
     [playlist, songById],
   );
+  const songs = useMemo(() => rows.map((r) => r.song), [rows]);
+  const inPlaylist = useMemo(() => new Set(rows.map((r) => r.songId)), [rows]);
 
   if (!playlist) return <LoadingOrNotFound notFoundText="Playlist sa nenašiel." backHref="/playlists" />;
 
-  const save = (songIds: number[], message: string) =>
+  const items = (): PlaylistItem[] => rows.map(({ songId, part }) => ({ songId, part }));
+
+  const save = (next: PlaylistItem[], message: string) =>
     run(
       'Ukladám playlist…',
       async () => {
         try {
-          await updatePlaylist({ id: playlist.id, song_ids: songIds });
+          await updatePlaylist({ id: playlist.id, ...fromItems(next) });
         } finally {
           // Also after a failure, so a rejected reorder snaps back.
           await refresh();
@@ -46,60 +94,158 @@ export default function PlaylistDetail() {
     );
 
   const reorder = (event: ReorderEndCustomEvent) => {
-    const ids = songs.map((s) => s.id);
-    const [moved] = ids.splice(event.detail.from, 1);
-    ids.splice(event.detail.to, 0, moved);
+    const next = moveItem(items(), event.detail.from, event.detail.to);
     event.detail.complete();
-    void save(ids, 'Poradie playlistu bolo uložené');
+    void save(next, 'Poradie playlistu bolo uložené');
   };
 
-  const remove = async (song: Song) => {
+  const remove = async (index: number) => {
     await listRef.current?.closeSlidingItems();
-    if (!(await confirm(`Odstrániť pieseň „${song.name}“ z tohto playlistu?`, 'Odstrániť'))) return;
-    void save(
-      songs.filter((s) => s.id !== song.id).map((s) => s.id),
-      'Pieseň bola odstránená z playlistu',
+    if (!(await confirm(`Odstrániť pieseň „${rows[index].song.name}“ z tohto playlistu?`, 'Odstrániť'))) return;
+    void save(removeItemAt(items(), index), 'Pieseň bola odstránená z playlistu');
+  };
+
+  const addSongs = (songIds: number[]) =>
+    save(appendSongs(items(), songIds), songIds.length === 1 ? 'Pieseň bola pridaná' : `Pridané piesne: ${songIds.length}`);
+
+  const edit = (name: string, date: string) =>
+    run(
+      'Ukladám playlist…',
+      async () => {
+        await updatePlaylist({ id: playlist.id, name, date });
+        await refresh();
+      },
+      'Playlist bol uložený',
     );
+
+  const duplicate = async (name: string, date: string) => {
+    let copy: Playlist | null = null;
+    const ok = await run(
+      'Kopírujem playlist…',
+      async () => {
+        copy = await addPlaylist({ name, date, ...fromItems(items()) });
+        await refresh();
+      },
+      'Kópia playlistu bola vytvorená',
+    );
+    if (ok && copy) {
+      setForm(null);
+      router.push(`/playlist/${(copy as Playlist).id}`);
+    }
+    return ok;
+  };
+
+  const actions = [
+    { text: 'Pridať piesne', icon: addOutline, handler: () => setPickerOpen(true) },
+    { text: 'Sprievodca omšou', icon: sparklesOutline, handler: () => router.push(`/playlistguide/${playlist.id}`) },
+    { text: 'Upraviť názov a dátum', icon: createOutline, handler: () => setForm('edit') },
+    { text: 'Duplikovať playlist', icon: copyOutline, handler: () => setForm('duplicate') },
+  ];
+
+  // Phones: a sheet from the bottom. Wider screens: a menu under the button (like the song page).
+  const showActions = (e: Event) => {
+    if (!isPhone) return setMenuEvent(e);
+    void presentActions({
+      header: playlist.name,
+      buttons: [...actions.map((a) => ({ text: a.text, handler: a.handler })), { text: 'Zrušiť', role: 'cancel' }],
+    });
+  };
+
+  // A part's label goes over its first song only (three communion songs share one "PRIJÍMANIE").
+  const overline = (index: number) => {
+    const part = rows[index].part;
+    return part && part !== rows[index - 1]?.part ? PART_LABELS[part] : undefined;
   };
 
   return (
     <IonPage>
       <PageHeader
         backHref="/playlists"
+        title={playlist.name}
         end={
-          songs.length > 0 && (
-            <IonButton onClick={() => setProjectorOpen(true)} aria-label="Projektor">
-              <IonIcon slot="icon-only" icon={easelOutline} />
-            </IonButton>
-          )
-        }
-        title={
-          <div className="two-line-title">
-            <span>{playlist.name}</span>
-            <small>{formatPlaylistDate(playlist.date)}</small>
-          </div>
+          <>
+            {songs.length > 0 && (
+              <IonButton onClick={() => setProjectorOpen(true)} aria-label="Projektor">
+                <IonIcon slot="icon-only" icon={easelOutline} />
+              </IonButton>
+            )}
+            {isAdmin && (
+              <IonButton onClick={(e) => showActions(e.nativeEvent)} aria-label="Viac">
+                <IonIcon slot="icon-only" icon={ellipsisVertical} />
+              </IonButton>
+            )}
+          </>
         }
       />
-      {projectorOpen && <Projector songs={songs} onClose={() => setProjectorOpen(false)} />}
+      <IonPopover isOpen={menuEvent !== null} event={menuEvent} dismissOnSelect onDidDismiss={() => setMenuEvent(null)}>
+        <IonList lines="none">
+          {actions.map((a) => (
+            <IonItem key={a.text} button detail={false} onClick={a.handler}>
+              <IonIcon slot="start" icon={a.icon} color="medium" />
+              <IonLabel>{a.text}</IonLabel>
+            </IonItem>
+          ))}
+        </IonList>
+      </IonPopover>
+      {projectorOpen && (
+        <Projector
+          songs={songs}
+          captions={rows.map((r) => (r.part ? PART_LABELS[r.part] : null))}
+          onClose={() => setProjectorOpen(false)}
+        />
+      )}
+      {isAdmin && (
+        <>
+          <SongPickerModal isOpen={pickerOpen} disabledIds={inPlaylist} onAdd={addSongs} onClose={() => setPickerOpen(false)} />
+          <PlaylistFormModal
+            isOpen={form === 'edit'}
+            title="Upraviť playlist"
+            confirmText="Uložiť"
+            initialName={playlist.name}
+            initialDate={playlist.date}
+            onSubmit={edit}
+            onClose={() => setForm(null)}
+          />
+          <PlaylistFormModal
+            isOpen={form === 'duplicate'}
+            title="Duplikovať playlist"
+            confirmText="Vytvoriť"
+            initialName={`${playlist.name} (kópia)`}
+            initialDate={nextSundayMorning()}
+            onSubmit={duplicate}
+            onClose={() => setForm(null)}
+          />
+        </>
+      )}
       <IonContent>
-        {songs.length === 0 && (
-          <p className="empty-text">
-            Playlist je prázdny.{' '}
-            {isAdmin && (
-              <>
-                Piesne pridáte na stránke piesne cez <IonIcon icon={ellipsisVertical} aria-label="Viac" /> →{' '}
-                <strong>Pridať do playlistu</strong>.
-              </>
-            )}
-          </p>
+        <PlaylistSummary
+          playlist={playlist}
+          songCount={songs.length}
+          liturgy={liturgy}
+          onEdit={isAdmin ? () => setForm('edit') : undefined}
+        />
+        {isAdmin && (
+          <div className="playlist-actions">
+            <IonButton size="small" onClick={() => setPickerOpen(true)}>
+              <IonIcon slot="start" icon={addOutline} />
+              Pridať piesne
+            </IonButton>
+            <IonButton size="small" fill="outline" routerLink={`/playlistguide/${playlist.id}`}>
+              <IonIcon slot="start" icon={sparklesOutline} />
+              Sprievodca omšou
+            </IonButton>
+          </div>
         )}
+        {songs.length === 0 && <p className="empty-text">Playlist je prázdny.</p>}
         <IonList ref={listRef}>
           <IonReorderGroup disabled={!isAdmin || songs.length < 2} onIonReorderEnd={reorder}>
-            {songs.map((song) => (
-              <IonItemSliding key={song.id} disabled={!isAdmin}>
-                <SongListItem song={song}>{isAdmin && songs.length > 1 && <IonReorder slot="end" />}</SongListItem>
+            {rows.map((row, index) => (
+              <IonItemSliding key={`${index}-${row.songId}`} disabled={!isAdmin}>
+                <SongListItem song={row.song} overline={overline(index)}>
+                  {isAdmin && songs.length > 1 && <IonReorder slot="end" />}
+                </SongListItem>
                 <IonItemOptions side="end">
-                  <IonItemOption color="danger" onClick={() => void remove(song)}>
+                  <IonItemOption color="danger" onClick={() => void remove(index)}>
                     <IonIcon slot="start" icon={removeCircleOutline} />
                     Odstrániť
                   </IonItemOption>

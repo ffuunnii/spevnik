@@ -5,9 +5,11 @@ import { CategoryCard } from '../components/CategoryCard';
 import { RetryButton } from '../components/NotFound';
 import { PageHeader } from '../components/PageHeader';
 import { useData } from '../context/DataContext';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function SongsPage() {
   const { categories, loaded, error } = useData();
+  usePageTitle(undefined);
 
   return (
     <IonPage>

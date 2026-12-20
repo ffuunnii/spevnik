@@ -7,6 +7,7 @@ import {
   chevronForward,
   closeOutline,
   createOutline,
+  diceOutline,
   ellipsisVertical,
   easelOutline,
   optionsOutline,
@@ -18,10 +19,12 @@ import {
   personCircleOutline,
   reorderThreeOutline,
   searchOutline,
+  sparklesOutline,
   trashOutline,
 } from 'ionicons/icons';
 import type { ReactNode } from 'react';
 import { PageHeader } from '../components/PageHeader';
+import { usePageTitle } from '../hooks/usePageTitle';
 import './HelpPage.css';
 
 const Icon = ({ icon }: { icon: string }) => <IonIcon icon={icon} className="inline-icon" aria-hidden="true" />;
@@ -41,6 +44,7 @@ function Section({ value, title, children }: { value: string; title: string; chi
 
 /** Pomocník – návod na používanie spevníka v slovenčine. */
 export default function HelpPage() {
+  usePageTitle('Pomocník');
   return (
     <IonPage>
       <PageHeader title="Pomocník" backHref="/songs" />
@@ -184,6 +188,34 @@ export default function HelpPage() {
               <li>Playlisty, ktoré už prebehli, sú zosvetlené.</li>
             </ul>
             <p>Po otvorení playlistu sú piesne zoradené v poradí, v akom sa budú spievať.</p>
+            <p>
+              Hore v playliste je <strong>prehľad omše</strong>: kto playlist pripravil a aký je liturgický deň
+              podľa kalendára KBS (lc.kbs.sk):
+            </p>
+            <ul>
+              <li>
+                <strong>Farebný pruh</strong> na okraji ukazuje liturgickú farbu – fialová v advente a pôste,
+                zelená cez rok, biela (zlatá) na Vianoce a Veľkú noc, červená na sviatky mučeníkov a Ducha Svätého,
+                ružová na nedeľu Gaudete a Laetare.
+              </li>
+              <li>Názov dňa a liturgické obdobie, napr. „4. adventná nedeľa · Adventné obdobie“.</li>
+              <li>
+                <strong>Myšlienka omše</strong> – verš pred evanjeliom (pri Aleluja), napr. „Hľa, služobnica
+                Pána, nech sa mi stane podľa tvojho slova.“
+              </li>
+              <li>
+                <strong>Žalm dňa</strong> s refrénom a odkaz na všetky čítania. Pri omši v sobotu večer sa
+                ukazujú čítania nedele.
+              </li>
+            </ul>
+            <p>
+              Ak niektoré piesne majú určenú časť omše (Úvod, Pane zmiluj sa, Prijímanie…), vidíte ju malým
+              písmom nad piesňou aj v projektore.
+            </p>
+            <p>
+              <strong>Zdieľanie:</strong> odkaz na pieseň alebo playlist poslaný cez WhatsApp, Messenger či
+              Telegram ukáže náhľad s názvom piesne (alebo playlistu, dátumu a liturgického dňa).
+            </p>
           </Section>
 
           <Section value="install" title="Inštalácia do mobilu a použitie bez internetu">
@@ -221,10 +253,20 @@ export default function HelpPage() {
 
           <Section value="add-song" title="Pridanie novej piesne – podrobný návod (Chordastic)">
             <p>
-              Piesne s akordmi sa do spevníka nepíšu priamo. Pripravíte ich v programe <strong>Chordastic</strong>{' '}
-              na počítači, uložíte ako HTML súbor a ten nahráte do spevníka. Program sa postará o to, aby akordy
-              sedeli presne nad správnou slabikou.
+              Pieseň pridáte na karte Piesne tlačidlom <Icon icon={addOutline} />. Sú dve možnosti:
             </p>
+            <ul>
+              <li>
+                <strong>Text</strong> (najrýchlejšie, aj v mobile): vložte alebo napíšte text piesne, prázdny
+                riadok oddeľuje slohy. Po uložení sa otvorí editor akordov – ťuknete nad slabiku a vyberiete akord
+                (pozri <em>Úprava akordov a textu</em>). Ak vložíte text, ktorý už má akordy na riadkoch nad
+                textom, rozpoznajú sa samé.
+              </li>
+              <li>
+                <strong>Súbor z Chordasticu</strong>: pieseň pripravíte v programe <strong>Chordastic</strong> na
+                počítači, uložíte ako HTML súbor a ten nahráte do spevníka. Postup je nižšie.
+              </li>
+            </ul>
 
             <h3 className="help-step">1. Stiahnite a nainštalujte Chordastic</h3>
             <ol>
@@ -402,9 +444,11 @@ export default function HelpPage() {
                 klávesnice, najčastejšie sú prvé).
               </li>
               <li>
-                Nový akord poskladáte z tónu (C D E F G A H B), znamienka # alebo ♭ a prípony (m, 2, 4, 6, 7, 9, maj7, sus4…), napr. C4 alebo Hm7.
-                Po stlačení <strong>/</strong> ďalší tón pridá basový tón, napr. D/F#. Tlačidlom ⌨ akord napíšete
-                obyčajnou klávesnicou.
+                Nový akord poskladáte z tónu (C D E F G A H B), prípony (m, číslice 0–9, maj7, sus4, dim…) a
+                znamienka, napr. C4, Hm7 alebo A4-3. Znamienko <strong>#</strong> alebo <strong>♭</strong> môžete
+                stlačiť kedykoľvek – vždy sa pridá k tónu (Dm a # dá D#m); druhé stlačenie ho zruší. Znamienko{' '}
+                <strong>-</strong> znižuje tón v akorde, napr. C7-5. Po stlačení <strong>/</strong> ďalší tón pridá
+                basový tón, napr. D/F#. Tlačidlom ⌨ akord napíšete obyčajnou klávesnicou.
               </li>
               <li>
                 Šípkami <Icon icon={chevronBack} /> <Icon icon={chevronForward} /> akord posuniete o jeden znak,{' '}
@@ -456,12 +500,43 @@ export default function HelpPage() {
           <Section value="manage-playlists" title="Vytvorenie a úprava playlistu">
             <p>
               <strong>Nový playlist:</strong> na karte Playlisty kliknite na <Icon icon={addOutline} />, zadajte
-              názov a vyberte dátum a čas. Predvolená je najbližšia nedeľa o 9:00.
+              názov a vyberte dátum a čas. Predvolená je najbližšia nedeľa o 9:00. Potom sa otvorí{' '}
+              <strong>sprievodca omšou</strong> (nižšie) – krížikom ho môžete zavrieť a piesne pridať inak.
             </p>
             <p>
-              <strong>Pridanie piesne:</strong> otvorte pieseň, hore kliknite na <Icon icon={ellipsisVertical} /> →{' '}
-              <strong>Pridať do playlistu</strong> a vyberte playlist. Piesne, ktoré už v playliste sú, majú zelenú značku. Prvá karta
-              <em> Nový playlist</em> vytvorí nový playlist rovno s touto piesňou.
+              <strong>Sprievodca omšou:</strong> prejde časti omše jednu po druhej – Úvod, Pane zmiluj sa, Glória,
+              Žalm, Aleluja, Obetovanie, Svätý, Otče náš, Baránok Boží, Prijímanie a Záver. Pri každej ponúkne
+              piesne, ktoré sa k nej hodia (aj piesne aktuálneho obdobia, napr. adventné), a pri každej ukáže,
+              kedy sa naposledy spievala. Podľa liturgického dňa vie, že v advente a pôste sa Glória nespieva a v
+              pôste sa namiesto Aleluja spieva Chvála Ti, Kriste. Na Prijímanie môžete vybrať viac piesní. Časť,
+              ktorú nechcete, preskočíte. Na konci skontrolujete prehľad a playlist uložíte. Sprievodcu spustíte aj
+              v hotovom playliste tlačidlom <Icon icon={sparklesOutline} /> <strong>Sprievodca omšou</strong>.
+            </p>
+            <p>
+              <strong>Vygenerovať omšu</strong> <Icon icon={diceOutline} /> (pre zábavu): sprievodca vyberie celú
+              omšu náhodne – uprednostní piesne, ktoré sa v danej časti spievajú často, a vynechá piesne z
+              posledných troch týždňov. Výsledok môžete pred uložením ľubovoľne zmeniť.
+            </p>
+            <p>
+              <strong>Pridanie viacerých piesní naraz:</strong> v playliste kliknite na{' '}
+              <Icon icon={addOutline} /> <strong>Pridať piesne</strong>, vyhľadajte a zaškrtnite piesne a kliknite
+              na <em>Pridať</em>.
+            </p>
+            <p>
+              <strong>Pridanie piesne zo stránky piesne:</strong> otvorte pieseň, hore kliknite na{' '}
+              <Icon icon={ellipsisVertical} /> → <strong>Pridať do playlistu</strong> a vyberte playlist. Piesne,
+              ktoré už v playliste sú, majú zelenú značku. Prvá karta <em> Nový playlist</em> vytvorí nový playlist
+              rovno s touto piesňou.
+            </p>
+            <p>
+              <strong>Premenovanie a zmena dátumu:</strong> v playliste kliknite na ceruzku{' '}
+              <Icon icon={createOutline} /> v prehľade (alebo <Icon icon={ellipsisVertical} /> →{' '}
+              <em>Upraviť názov a dátum</em>).
+            </p>
+            <p>
+              <strong>Duplikovanie:</strong> <Icon icon={ellipsisVertical} /> → <em>Duplikovať playlist</em>{' '}
+              vytvorí kópiu so všetkými piesňami, predvolene na najbližšiu nedeľu. Hodí sa, keď sa omša
+              opakuje.
             </p>
             <p>
               <strong>Poradie piesní:</strong> v otvorenom playliste ťahajte pieseň za úchyt

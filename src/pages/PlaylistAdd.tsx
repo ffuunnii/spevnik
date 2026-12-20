@@ -5,6 +5,7 @@ import { addPlaylist } from '../api';
 import { PageHeader } from '../components/PageHeader';
 import { useData } from '../context/DataContext';
 import { useApiAction, useNotify } from '../hooks/useNotify';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { datetimeInputToWallClock, nextSundayMorning } from '../lib/dates';
 
 export default function PlaylistAdd() {
@@ -17,6 +18,7 @@ export default function PlaylistAdd() {
   const [name, setName] = useState('');
   const [date, setDate] = useState(nextSundayMorning);
   const run = useApiAction();
+  usePageTitle('Nový playlist');
 
   // Ionic keeps pages alive – start with a clean form on every visit.
   useIonViewWillEnter(() => {
@@ -42,7 +44,9 @@ export default function PlaylistAdd() {
       },
       'Playlist bol vytvorený',
     );
-    if (created && createdId !== null) router.push(`/playlist/${createdId}`, 'forward', 'replace');
+    if (!created || createdId === null) return;
+    // A new empty playlist goes straight to the guide; one started from a song page opens as is.
+    router.push(songId ? `/playlist/${createdId}` : `/playlistguide/${createdId}`, 'forward', 'replace');
   };
 
   const song = songId ? songById.get(songId) : undefined;

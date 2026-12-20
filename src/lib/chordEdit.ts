@@ -65,8 +65,6 @@ export function songChords(lines: Line[]): string[] {
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([chord]) => chord);
 }
 
-const ROOT_AT_END = /[A-H]$/;
-
 /**
  * Chord builder used by the editor's keypad. Pressing a root starts a new chord, unless the chord
  * ends with "/" – then the root becomes the bass note. Everything else is appended.
@@ -75,9 +73,21 @@ export function pressRoot(current: string, root: string): string {
   return current.endsWith('/') ? current + root : root;
 }
 
-/** Adds ♯ or ♭ to the last root (the chord root, or the bass after "/"). Ignored without a root. */
+/**
+ * Puts ♯ or ♭ right after the last root (the chord root, or the bass after "/"), wherever the
+ * chord is: "Dm" + # → "D#m", "Am/G" + ♭ → "Am/G♭". Pressing the same accidental again removes it,
+ * the other one replaces it. Ignored without a root.
+ */
 export function pressAccidental(current: string, accidental: '#' | '♭'): string {
-  return ROOT_AT_END.test(current) ? current + accidental : current;
+  const slash = current.lastIndexOf('/');
+  const at = slash === -1 ? 0 : slash + 1;
+  if (!/[A-H]/.test(current[at] ?? '')) return current;
+  const head = current.slice(0, at + 1);
+  const rest = current.slice(at + 1);
+  const present = rest[0] === '#' || rest[0] === '♭' || rest[0] === 'b' ? rest[0] : '';
+  const tail = present ? rest.slice(1) : rest;
+  if (present === accidental) return head + tail;
+  return head + accidental + tail;
 }
 
 /** Appends a quality like "m", "7" or "sus4". Ignored for an empty chord. */

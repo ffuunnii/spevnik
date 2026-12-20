@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { errorMessage, fetchAll } from '../api';
 import { byDateDesc } from '../lib/dates';
 import { slovakCollator } from '../lib/search';
-import type { AppData, Category, Playlist, Song } from '../types';
+import type { AppData, Category, Person, Playlist, Song } from '../types';
 
 interface DataContextValue extends AppData {
   loaded: boolean;
@@ -14,9 +14,11 @@ interface DataContextValue extends AppData {
   categoryById: Map<number, Category>;
   songById: Map<number, Song>;
   playlistById: Map<number, Playlist>;
+  /** "Meno Priezvisko" of a user, for "Pripravil(a)" on playlists. */
+  personName: (id: number) => string | null;
 }
 
-const EMPTY: AppData = { categories: [], subcategories: [], songs: [], playlists: [], recordings: [], sheets: [] };
+const EMPTY: AppData = { categories: [], subcategories: [], songs: [], playlists: [], recordings: [], sheets: [], users: [] };
 
 const DataContext = createContext<DataContextValue | null>(null);
 
@@ -29,6 +31,7 @@ function normalize(data: AppData): AppData {
     playlists: [...data.playlists].sort(byDateDesc),
     recordings: [...data.recordings].sort((a, b) => (a.recording_order ?? 0) - (b.recording_order ?? 0)),
     sheets: [...data.sheets].sort((a, b) => (a.sheet_order ?? 0) - (b.sheet_order ?? 0)),
+    users: data.users ?? [],
   };
 }
 
@@ -57,6 +60,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<DataContextValue>(() => {
     const d = data ?? EMPTY;
+    const people = byId<Person>(d.users);
     return {
       ...d,
       loaded: data !== null,
@@ -66,6 +70,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       categoryById: byId(d.categories),
       songById: byId(d.songs),
       playlistById: byId(d.playlists),
+      personName: (id) => {
+        const p = people.get(id);
+        return p ? [p.firstname, p.lastname].filter(Boolean).join(' ') || null : null;
+      },
     };
   }, [data, error, refreshing, refresh]);
 

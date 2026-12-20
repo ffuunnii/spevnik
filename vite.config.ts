@@ -24,9 +24,15 @@ export default defineConfig({
         runtimeCaching: [
           {
             // All songs, playlists… – fresh when online, last copy when offline.
-            urlPattern: ({ url }) => url.pathname.endsWith('/api/get'),
+            urlPattern: ({ url }) => url.pathname.endsWith('/api/get') && !url.searchParams.has('type'),
             handler: 'NetworkFirst',
             options: { cacheName: 'spevnik-data', networkTimeoutSeconds: 6, expiration: { maxEntries: 4 } },
+          },
+          {
+            // Liturgical days (lc.kbs.sk via the API): they don't change, so a kept copy is fine.
+            urlPattern: ({ url }) => url.pathname.endsWith('/api/get') && url.searchParams.get('type') === 'liturgy',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'spevnik-liturgy', expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 60 } },
           },
         ],
       },

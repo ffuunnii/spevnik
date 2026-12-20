@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MAX_LINE_LENGTH, renderChordLine, wrapLines } from '../lib/songFormat';
+import { cssVars } from '../lib/cssVars';
 import type { Line } from '../types';
 
 /** Never wrap narrower than this, even with a huge font on a small phone (it scrolls instead). */
@@ -41,7 +42,7 @@ export function SongText({ lines, showChords, fontScale = 1 }: SongTextProps) {
   const wrapped = useMemo(() => wrapLines(lines, maxChars), [lines, maxChars]);
 
   return (
-    <div ref={boxRef} className="song-text-box" style={{ fontSize: `${fontScale}em` }}>
+    <div ref={boxRef} className="song-text-box" style={cssVars({ '--font-scale': fontScale })}>
       <span ref={probeRef} className="song-text-probe" aria-hidden="true">
         0000000000
       </span>

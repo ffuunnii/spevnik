@@ -7,11 +7,13 @@ import { PageHeader } from '../components/PageHeader';
 import { useAuth } from '../context/AuthContext';
 import { useNotify } from '../hooks/useNotify';
 import './Login.css';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 export default function LoginPage() {
   const { user, login, logout } = useAuth();
+  usePageTitle(user ? 'Účet' : 'Prihlásiť');
   const notify = useNotify();
   const [busy, setBusy] = useState(false);
 
