@@ -548,7 +548,10 @@ export default function HelpPage() {
             </p>
             <p>
               <strong>Vymazanie playlistu:</strong> na karte Playlisty kliknite na ikonu
-              <Icon icon={trashOutline} /> pri playliste.
+              <Icon icon={trashOutline} /> pri playliste, alebo v detaile playlistu v ponuke
+              <Icon icon={ellipsisVertical} /> zvoľte <em>Vymazať playlist</em>. Ak ste ho vymazali omylom, ťuknite
+              hneď na <em>Späť</em> v správe dole. Neskôr ho vie obnoviť správca spevníka – vymazané playlisty
+              sa nestrácajú.
             </p>
           </Section>
         </IonAccordionGroup>

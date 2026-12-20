@@ -115,7 +115,18 @@ ion-card.playlist-card .playlist-card-action {
   top: 50%;
   right: 8px;
   transform: translateY(-50%);
-  font-size: 24px;
+  font-size: 22px;
+}
+
+/* An icon-only button draws its icon at 1.8em, so it gets a plain size like the toolbar icons. */
+ion-card.playlist-card ion-button.playlist-card-action {
+  font-size: inherit;
+  --padding-start: 10px;
+  --padding-end: 10px;
+}
+
+ion-card.playlist-card ion-button.playlist-card-action ion-icon {
+  font-size: 22px;
 }
 
 ion-card.playlist-card.past {
@@ -167,8 +178,13 @@ ion-card.playlist-card.today ion-card-subtitle {
  */
 ion-toolbar ion-title.title-default {
   position: static;
-  padding-inline: 8px;
+  padding-inline: 16px 8px;
   text-align: start;
+}
+
+/* Next to a back button the button already gives the spacing. */
+ion-toolbar ion-buttons[slot='start'] ~ ion-title.title-default {
+  padding-inline-start: 8px;
 }
 
 /* Bottom sheet that is as tall as its content. */

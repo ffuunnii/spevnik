@@ -16,7 +16,7 @@ import {
   useIonRouter,
   type ReorderEndCustomEvent,
 } from '@ionic/react';
-import { addOutline, copyOutline, createOutline, easelOutline, ellipsisVertical, removeCircleOutline, sparklesOutline } from 'ionicons/icons';
+import { addOutline, copyOutline, createOutline, easelOutline, ellipsisVertical, removeCircleOutline, sparklesOutline, trashOutline } from 'ionicons/icons';
 import { useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { addPlaylist, updatePlaylist } from '../api';
@@ -31,6 +31,7 @@ import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useIsPhone } from '../hooks/useIsPhone';
 import { useLiturgy } from '../hooks/useLiturgy';
+import { useDeletePlaylist } from '../hooks/useDeletePlaylist';
 import { useApiAction, useConfirm } from '../hooks/useNotify';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { nextSundayMorning } from '../lib/dates';
@@ -56,6 +57,9 @@ export default function PlaylistDetail() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [form, setForm] = useState<'edit' | 'duplicate' | null>(null);
   const [menuEvent, setMenuEvent] = useState<Event | null>(null);
+  const deletePlaylist = useDeletePlaylist();
+  // Releasing the mouse after dragging a song also "clicks" the row, which would open the song.
+  const dragging = useRef(false);
   const playlist = playlistById.get(id);
   const liturgy = useLiturgy(playlist?.date);
   usePageTitle(playlist?.name);
@@ -94,6 +98,8 @@ export default function PlaylistDetail() {
     );
 
   const reorder = (event: ReorderEndCustomEvent) => {
+    // The click from this release comes right after; ignore it, then accept clicks again.
+    setTimeout(() => (dragging.current = false), 300);
     const next = moveItem(items(), event.detail.from, event.detail.to);
     event.detail.complete();
     void save(next, 'Poradie playlistu bolo uložené');
@@ -140,6 +146,14 @@ export default function PlaylistDetail() {
     { text: 'Sprievodca omšou', icon: sparklesOutline, handler: () => router.push(`/playlistguide/${playlist.id}`) },
     { text: 'Upraviť názov a dátum', icon: createOutline, handler: () => setForm('edit') },
     { text: 'Duplikovať playlist', icon: copyOutline, handler: () => setForm('duplicate') },
+    {
+      text: 'Vymazať playlist',
+      icon: trashOutline,
+      danger: true,
+      handler: async () => {
+        if (await deletePlaylist(playlist)) router.push('/playlists', 'back');
+      },
+    },
   ];
 
   // Phones: a sheet from the bottom. Wider screens: a menu under the button (like the song page).
@@ -147,7 +161,10 @@ export default function PlaylistDetail() {
     if (!isPhone) return setMenuEvent(e);
     void presentActions({
       header: playlist.name,
-      buttons: [...actions.map((a) => ({ text: a.text, handler: a.handler })), { text: 'Zrušiť', role: 'cancel' }],
+      buttons: [
+        ...actions.map((a) => ({ text: a.text, role: a.danger ? 'destructive' : undefined, handler: () => void a.handler() })),
+        { text: 'Zrušiť', role: 'cancel' },
+      ],
     });
   };
 
@@ -177,12 +194,18 @@ export default function PlaylistDetail() {
           </>
         }
       />
-      <IonPopover isOpen={menuEvent !== null} event={menuEvent} dismissOnSelect onDidDismiss={() => setMenuEvent(null)}>
+      <IonPopover
+        className="playlist-actions-popover"
+        isOpen={menuEvent !== null}
+        event={menuEvent}
+        dismissOnSelect
+        onDidDismiss={() => setMenuEvent(null)}
+      >
         <IonList lines="none">
           {actions.map((a) => (
-            <IonItem key={a.text} button detail={false} onClick={a.handler}>
-              <IonIcon slot="start" icon={a.icon} color="medium" />
-              <IonLabel>{a.text}</IonLabel>
+            <IonItem key={a.text} button detail={false} onClick={() => void a.handler()}>
+              <IonIcon slot="start" icon={a.icon} color={a.danger ? 'danger' : 'medium'} />
+              <IonLabel color={a.danger ? 'danger' : undefined}>{a.text}</IonLabel>
             </IonItem>
           ))}
         </IonList>
@@ -237,8 +260,19 @@ export default function PlaylistDetail() {
           </div>
         )}
         {songs.length === 0 && <p className="empty-text">Playlist je prázdny.</p>}
-        <IonList ref={listRef}>
-          <IonReorderGroup disabled={!isAdmin || songs.length < 2} onIonReorderEnd={reorder}>
+        <IonList
+          ref={listRef}
+          onClickCapture={(e) => {
+            if (!dragging.current) return;
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+        >
+          <IonReorderGroup
+            disabled={!isAdmin || songs.length < 2}
+            onIonReorderStart={() => (dragging.current = true)}
+            onIonReorderEnd={reorder}
+          >
             {rows.map((row, index) => (
               <IonItemSliding key={`${index}-${row.songId}`} disabled={!isAdmin}>
                 <SongListItem song={row.song} overline={overline(index)}>

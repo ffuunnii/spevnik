@@ -21,6 +21,9 @@ export const addPlaylist = (playlist: Pick<Playlist, 'name' | 'date' | 'song_ids
 export const updatePlaylist = (playlist: Partial<Playlist> & { id: number }) =>
   api.post<Playlist>('/update?type=playlist', playlist).then((r) => r.data);
 export const deletePlaylist = (id: number) => api.post('/delete?type=playlist', { id });
+/** Brings back a deleted playlist (deleting only marks it on the server). */
+export const restorePlaylist = (id: number) =>
+  api.post<Playlist>('/update?type=playlist', { id, restore: true }).then((r) => r.data);
 
 /** The liturgical day for a mass at `date` (wall clock); null when lc.kbs.sk can't be read. */
 export const fetchLiturgy = (date: string) =>

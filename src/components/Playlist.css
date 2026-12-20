@@ -241,3 +241,9 @@
 .pointer-events-none {
   pointer-events: none;
 }
+
+/* Wide enough that no item wraps, so all of them (also "Vymazať playlist") fit without scrolling. */
+ion-popover.playlist-actions-popover {
+  --width: 280px;
+  --max-height: none;
+}

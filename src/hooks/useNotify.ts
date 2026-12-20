@@ -21,6 +21,15 @@ export function useNotify() {
     return {
       success: (message: string) => show(message),
       error: (error: unknown) => show(errorMessage(error), 'danger', 4000),
+      /** A longer toast with a "Späť" button that runs `onUndo`. */
+      undoable: (message: string, onUndo: () => void) =>
+        present({
+          message,
+          duration: 8000,
+          position: 'bottom',
+          positionAnchor: focusMode ? undefined : 'app-tab-bar',
+          buttons: [{ text: 'Späť', role: 'undo', handler: onUndo }],
+        }),
     };
   }, [present, focusMode]);
 }
