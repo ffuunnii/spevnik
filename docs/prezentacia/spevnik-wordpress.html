@@ -95,6 +95,10 @@
   .spv .spv-row{grid-template-columns:1fr}
   .spv .spv-row:nth-child(even) .spv-row-shot{order:0}
 }
+/* WordPress theme (Enfold) shrinks .container to 85% under 768px: break out to full width */
+@media (max-width:767px){
+  .spv{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);float:none}
+}
 /* phones */
 @media (max-width:560px){
   .spv{font-size:15.5px}
