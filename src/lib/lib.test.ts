@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseChordastic, parseChordLine, toSlovakChord } from './chordastic';
 import { formatPlaylistDate, isPast, isToday, nextSundayMorning, parseWallClock } from './dates';
 import { normalizeForSearch } from './search';
-import { renderChordLine, wrapLines } from './songFormat';
+import { joinLinePairs, renderChordLine, wrapLines } from './songFormat';
 
 const span = (c: string) => `<span class='note_chordastic'>${c}</span>`;
 
@@ -240,5 +240,39 @@ describe('projector slides', async () => {
   it('splits very long stanzas into readable chunks', () => {
     const slides = buildSlides([song(1, Array.from({ length: 12 }, (_, i) => 'l' + i))]);
     expect(slides.map((s) => s.lines.length)).toEqual([6, 6]);
+  });
+});
+
+describe('joinLinePairs', () => {
+  const l = (text: string, chords: [string, number][] = []) => ({ text, chords: chords.map(([chord, pos]) => ({ chord, pos })) });
+
+  it('puts two short lines on one row, the second right after the first, chords shifted with it', () => {
+    const out = joinLinePairs([l('Toto su dni', [['A', 0]]), l('  preniká svet', [['E', 2]])], 80);
+    expect(out).toEqual([{ text: 'Toto su dni  preniká svet', chords: [{ chord: 'A', pos: 0 }, { chord: 'E', pos: 13 }] }]);
+  });
+
+  it('keeps a chord hanging past the first line clear of the second', () => {
+    const [row] = joinLinePairs([l('abcd', [['Dsus9', 1]]), l('cdef')], 80);
+    expect(row!.text).toBe('abcd'.padEnd(8) + 'cdef');
+  });
+
+  it('counts a hanging chord in the half-page limit', () => {
+    expect(joinLinePairs([l('abcd', [['Dsus9', 36]]), l('cdef')], 80)).toHaveLength(2);
+    expect(joinLinePairs([l('abcd', [['Dsus9', 35]]), l('cdef')], 80)).toHaveLength(1);
+  });
+
+  it('never joins the start of a verse or refrain onto the line before', () => {
+    for (const start of ['2. Len sa ma nebojte', '↑2. Do kráľovstva', 'R. Ježiš Kristus', 'R: Živý chlieb', 'REF: Tak vchádza', '↑R. Ježiš'])
+      expect(joinLinePairs([l('takej žiary.'), l(start)], 80)).toHaveLength(2);
+    expect(joinLinePairs([l('1. Vstávajte pastieri,'), l('aká to novina,')], 80)).toHaveLength(1);
+  });
+
+  it('leaves a lone marker such as R on its own row', () => {
+    expect(joinLinePairs([l('oslávená Mária'), l('R')], 80)).toHaveLength(2);
+  });
+
+  it('joins pairs only, never across a stanza break, chords-only row or a row too wide', () => {
+    const rows = [l('aaaa'), l('bbbb'), l('cccc'), null, l('dddd'), { ...l('', [['G', 0]]), chordsOnly: true }, l('eeee'), l('x'.repeat(78)), l('y'.repeat(20))];
+    expect(joinLinePairs(rows, 80).map((r) => r?.text ?? null)).toEqual(['aaaa  bbbb', 'cccc', null, 'dddd', '', 'eeee', 'x'.repeat(78), 'y'.repeat(20)]);
   });
 });

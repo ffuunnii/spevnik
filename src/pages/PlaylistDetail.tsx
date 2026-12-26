@@ -38,7 +38,7 @@ import { useLiturgy } from '../hooks/useLiturgy';
 import { useDeletePlaylist } from '../hooks/useDeletePlaylist';
 import { useApiAction, useConfirm } from '../hooks/useNotify';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { formatPlaylistDate, nextSundayMorning } from '../lib/dates';
+import { nextSundayMorning } from '../lib/dates';
 import { PART_LABELS } from '../lib/massParts';
 import { appendSongs, fromItems, moveItem, removeItemAt, toItems, type PlaylistItem } from '../lib/playlistItems';
 import type { Playlist, Song } from '../types';
@@ -149,12 +149,6 @@ export default function PlaylistDetail() {
   // Each song in the key it was last shown in on this device, with its part of the mass.
   const printPlaylist = (chords: boolean) => {
     const job: PrintJob = {
-      title: playlist.name.trim(),
-      subtitle: [
-        formatPlaylistDate(playlist.date),
-        liturgy ? [liturgy.dayName, liturgy.season].filter(Boolean).join(' · ') : '',
-        liturgy?.psalm ? `Žalm: ${liturgy.psalm.ref}${liturgy.psalm.refrain ? ` – ${liturgy.psalm.refrain}` : ''}` : '',
-      ],
       songs: rows.map((r, i) => {
         const transpose = readTranspose(r.songId);
         return { title: r.song.name, part: overline(i), lines: transposeLines(r.song.content, transpose), transpose };

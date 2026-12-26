@@ -1,5 +1,5 @@
 import { formatSemitones } from '../lib/transpose';
-import { renderChordLine, wrapLines, type WrappedLine } from '../lib/songFormat';
+import { joinLinePairs, renderChordLine, wrapLines, type WrappedLine } from '../lib/songFormat';
 import type { Line } from '../types';
 import './Print.css';
 
@@ -17,9 +17,6 @@ export interface PrintSong {
 }
 
 export interface PrintJob {
-  /** Playlist name, with date and liturgical day under it. Omitted for a single song. */
-  title?: string;
-  subtitle?: string[];
   songs: PrintSong[];
   chords: boolean;
 }
@@ -28,12 +25,6 @@ export interface PrintJob {
 export function PrintSheet({ job }: { job: PrintJob }) {
   return (
     <div className="print-sheet">
-      {job.title && (
-        <header className="print-header">
-          <h1>{job.title}</h1>
-          {job.subtitle?.filter(Boolean).map((s) => <p key={s}>{s}</p>)}
-        </header>
-      )}
       {job.songs.map((song, i) => (
         <section key={i} className="print-song">
           {song.part && <div className="print-part">{song.part}</div>}
@@ -50,7 +41,7 @@ export function PrintSheet({ job }: { job: PrintJob }) {
 
 /** Each chord row right above its text, compact: no spacer rows as on screen. */
 function WithChords({ lines }: { lines: Line[] }) {
-  const rows = compact(wrapLines(lines, PRINT_LINE_LENGTH));
+  const rows = joinLinePairs(compact(wrapLines(lines, PRINT_LINE_LENGTH)), PRINT_LINE_LENGTH);
   return (
     <>
       {rows.map((line, i) =>
@@ -69,7 +60,12 @@ function WithChords({ lines }: { lines: Line[] }) {
 
 /** Lyrics only. */
 function TextOnly({ lines }: { lines: Line[] }) {
-  const rows = compact(wrapLines(lines, PRINT_LINE_LENGTH).filter((l) => !l.chordsOnly));
+  // A row of chords without words (intro, interlude) still marks where a verse ends, so it
+  // stays as a boundary for joining and is dropped only afterwards.
+  const text = wrapLines(lines, PRINT_LINE_LENGTH).map((l) =>
+    l.chordsOnly || (!l.text.trim() && l.chords.length > 0) ? { text: '', chords: [], chordsOnly: true } : { ...l, chords: [] },
+  );
+  const rows = joinLinePairs(compact(text), PRINT_LINE_LENGTH).filter((l) => !l?.chordsOnly);
   return (
     <>
       {rows.map((line, i) => (

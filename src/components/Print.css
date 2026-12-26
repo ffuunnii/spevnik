@@ -37,22 +37,6 @@
   print-color-adjust: economy;
 }
 
-.print-header {
-  margin-bottom: 6pt;
-  padding-bottom: 6pt;
-  border-bottom: 1px solid #000;
-}
-
-.print-header h1 {
-  margin: 0 0 2pt;
-  font-size: 16pt;
-}
-
-.print-header p {
-  margin: 0;
-  font-size: 10pt;
-}
-
 .print-song {
   margin-top: 14pt;
   break-inside: avoid;
@@ -64,6 +48,10 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.print-song:first-child {
+  margin-top: 0;
 }
 
 .print-song h2 {

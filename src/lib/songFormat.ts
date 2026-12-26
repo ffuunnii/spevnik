@@ -96,3 +96,42 @@ export function renderChordLine(chords: Chord[]): string {
   }
   return out;
 }
+
+/**
+ * For paper: puts two neighbouring lines of a stanza on one row, the second right after the
+ * first with `gap` spaces, when each fits in half of `max` characters, chords included.
+ * A longer line keeps its own row, which keeps the couplets paired. null marks a stanza
+ * break; chords-only rows and empty lines are never joined.
+ */
+/** A line that opens a verse or refrain: "2.", "↑2.", "R.", "R:", "REF", "Ref.". Songs without empty lines between verses still start a new row there. */
+const VERSE_START = /^\s*↑?\s*(\d+\.|R[.:]|REF\b)/i;
+
+export function joinLinePairs(rows: (WrappedLine | null)[], max: number, gap = 2): (WrappedLine | null)[] {
+  const out: (WrappedLine | null)[] = [];
+  // A marker such as "R" or "REF" on its own line keeps its row.
+  const joinable = (l: WrappedLine | null): l is WrappedLine => !!l && !l.chordsOnly && l.text.trim().length > 3;
+  for (let i = 0; i < rows.length; i++) {
+    const a = rows[i];
+    const b = rows[i + 1];
+    if (joinable(a) && joinable(b) && !VERSE_START.test(b.text)) {
+      const lead = b.text.length - b.text.trimStart().length;
+      const bText = b.text.trimStart();
+      const bChords = b.chords.map((c) => ({ ...c, pos: Math.max(0, c.pos - lead) }));
+      const aText = a.text.trimEnd();
+      const half = Math.floor(max / 2);
+      const aWidth = Math.max(aText.length, renderChordLine(a.chords).length);
+      const bWidth = Math.max(bText.length, renderChordLine(bChords).length);
+      const offset = aWidth + gap;
+      if (aWidth <= half && bWidth <= half) {
+        out.push({
+          text: aText.padEnd(offset) + bText,
+          chords: [...a.chords, ...bChords.map((c) => ({ ...c, pos: c.pos + offset }))],
+        });
+        i++;
+        continue;
+      }
+    }
+    out.push(a);
+  }
+  return out;
+}
