@@ -10,6 +10,11 @@ function readAll(): Record<string, number> {
   }
 }
 
+/** The transposition remembered for a song on this device (0 = original key). */
+export function readTranspose(songId: number): number {
+  return readAll()[songId] ?? 0;
+}
+
 /** Transposition of one song in semitones (−11…+11), remembered per song on this device. */
 export function useTranspose(songId: number): [number, (semitones: number) => void] {
   const [value, setValue] = useState(() => readAll()[songId] ?? 0);

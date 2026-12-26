@@ -8,6 +8,7 @@ import {
   closeOutline,
   createOutline,
   diceOutline,
+  documentTextOutline,
   ellipsisVertical,
   easelOutline,
   optionsOutline,
@@ -17,6 +18,7 @@ import {
   musicalNote,
   musicalNotesOutline,
   personCircleOutline,
+  printOutline,
   reorderThreeOutline,
   searchOutline,
   sparklesOutline,
@@ -215,6 +217,23 @@ export default function HelpPage() {
             <p>
               <strong>Zdieľanie:</strong> odkaz na pieseň alebo playlist poslaný cez WhatsApp, Messenger či
               Telegram ukáže náhľad s názvom piesne (alebo playlistu, dátumu a liturgického dňa).
+            </p>
+          </Section>
+
+          <Section value="print" title="Tlač piesne alebo playlistu">
+            <p>
+              V piesni alebo v playliste kliknite vpravo hore na <Icon icon={ellipsisVertical} /> a zvoľte{' '}
+              <Icon icon={printOutline} /> <strong>Tlačiť s akordmi</strong> alebo <Icon icon={documentTextOutline} />{' '}
+              <strong>Tlačiť len text</strong> (pre spevákov). Vytlačí sa čistý čiernobiely text bez farieb a tlačidiel.
+            </p>
+            <p>
+              Pieseň sa vytlačí tak, ako ju vidíte – v nastavenej transpozícii. Playlist vytlačí všetky piesne za sebou
+              s časťami omše (Úvod, Glória…) a liturgickým dňom; každú pieseň v tónine, v ktorej ste ju naposledy
+              mali na tomto zariadení. Pieseň sa podľa možnosti nerozdelí na dve strany.
+            </p>
+            <p>
+              Na počítači funguje aj <strong>Ctrl+P</strong> v otvorenej piesni. V dialógu tlače si môžete vybrať aj{' '}
+              <em>Uložiť ako PDF</em>.
             </p>
           </Section>
 

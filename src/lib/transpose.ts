@@ -61,3 +61,9 @@ export function formatSemitones(semitones: number): string {
   if (semitones === 0) return '';
   return semitones > 0 ? `+${semitones}` : `−${-semitones}`;
 }
+
+/** The song's lines with every chord moved by `semitones` (the same lines when 0). */
+export function transposeLines<T extends { chords: { chord: string; pos: number }[] }>(lines: T[], semitones: number): T[] {
+  if (semitones === 0) return lines;
+  return lines.map((l) => ({ ...l, chords: l.chords.map((c) => ({ ...c, chord: transposeChord(c.chord, semitones) })) }));
+}

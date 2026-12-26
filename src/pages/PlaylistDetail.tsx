@@ -16,7 +16,7 @@ import {
   useIonRouter,
   type ReorderEndCustomEvent,
 } from '@ionic/react';
-import { addOutline, copyOutline, createOutline, easelOutline, ellipsisVertical, removeCircleOutline, sparklesOutline, trashOutline } from 'ionicons/icons';
+import { addOutline, copyOutline, createOutline, easelOutline, ellipsisVertical, documentTextOutline, printOutline, removeCircleOutline, sparklesOutline, trashOutline } from 'ionicons/icons';
 import { useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { addPlaylist, updatePlaylist } from '../api';
@@ -27,14 +27,18 @@ import { PlaylistSummary } from '../components/PlaylistSummary';
 import { Projector } from '../components/Projector';
 import { SongListItem } from '../components/SongList';
 import { SongPickerModal } from '../components/SongPicker';
+import type { PrintJob } from '../components/PrintSheet';
 import { useAuth } from '../context/AuthContext';
+import { usePrint } from '../context/PrintContext';
+import { readTranspose } from '../hooks/useTranspose';
+import { transposeLines } from '../lib/transpose';
 import { useData } from '../context/DataContext';
 import { useIsPhone } from '../hooks/useIsPhone';
 import { useLiturgy } from '../hooks/useLiturgy';
 import { useDeletePlaylist } from '../hooks/useDeletePlaylist';
 import { useApiAction, useConfirm } from '../hooks/useNotify';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { nextSundayMorning } from '../lib/dates';
+import { formatPlaylistDate, nextSundayMorning } from '../lib/dates';
 import { PART_LABELS } from '../lib/massParts';
 import { appendSongs, fromItems, moveItem, removeItemAt, toItems, type PlaylistItem } from '../lib/playlistItems';
 import type { Playlist, Song } from '../types';
@@ -58,6 +62,7 @@ export default function PlaylistDetail() {
   const [form, setForm] = useState<'edit' | 'duplicate' | null>(null);
   const [menuEvent, setMenuEvent] = useState<Event | null>(null);
   const deletePlaylist = useDeletePlaylist();
+  const { print } = usePrint();
   // Releasing the mouse after dragging a song also "clicks" the row, which would open the song.
   const dragging = useRef(false);
   const playlist = playlistById.get(id);
@@ -141,7 +146,30 @@ export default function PlaylistDetail() {
     return ok;
   };
 
-  const actions = [
+  // Each song in the key it was last shown in on this device, with its part of the mass.
+  const printPlaylist = (chords: boolean) => {
+    const job: PrintJob = {
+      title: playlist.name.trim(),
+      subtitle: [
+        formatPlaylistDate(playlist.date),
+        liturgy ? [liturgy.dayName, liturgy.season].filter(Boolean).join(' · ') : '',
+        liturgy?.psalm ? `Žalm: ${liturgy.psalm.ref}${liturgy.psalm.refrain ? ` – ${liturgy.psalm.refrain}` : ''}` : '',
+      ],
+      songs: rows.map((r, i) => {
+        const transpose = readTranspose(r.songId);
+        return { title: r.song.name, part: overline(i), lines: transposeLines(r.song.content, transpose), transpose };
+      }),
+      chords,
+    };
+    print(job);
+  };
+
+  const printActions = [
+    { text: 'Tlačiť s akordmi', icon: printOutline, handler: () => printPlaylist(true) },
+    { text: 'Tlačiť len text', icon: documentTextOutline, handler: () => printPlaylist(false) },
+  ];
+
+  const adminActions = [
     { text: 'Pridať piesne', icon: addOutline, handler: () => setPickerOpen(true) },
     { text: 'Sprievodca omšou', icon: sparklesOutline, handler: () => router.push(`/playlistguide/${playlist.id}`) },
     { text: 'Upraviť názov a dátum', icon: createOutline, handler: () => setForm('edit') },
@@ -155,6 +183,10 @@ export default function PlaylistDetail() {
       },
     },
   ];
+  // Everyone can print; the rest is for admins. Delete stays last.
+  const actions: { text: string; icon: string; danger?: boolean; handler: () => void | Promise<void> }[] = isAdmin
+    ? [...adminActions.slice(0, -1), ...printActions, ...adminActions.slice(-1)]
+    : printActions;
 
   // Phones: a sheet from the bottom. Wider screens: a menu under the button (like the song page).
   const showActions = (e: Event) => {
@@ -186,11 +218,9 @@ export default function PlaylistDetail() {
                 <IonIcon slot="icon-only" icon={easelOutline} />
               </IonButton>
             )}
-            {isAdmin && (
-              <IonButton onClick={(e) => showActions(e.nativeEvent)} aria-label="Viac">
-                <IonIcon slot="icon-only" icon={ellipsisVertical} />
-              </IonButton>
-            )}
+            <IonButton onClick={(e) => showActions(e.nativeEvent)} aria-label="Viac">
+              <IonIcon slot="icon-only" icon={ellipsisVertical} />
+            </IonButton>
           </>
         }
       />

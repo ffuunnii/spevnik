@@ -49,6 +49,14 @@ export function SongText({ lines, showChords, fontScale = 1 }: SongTextProps) {
       <div className={`song-text${showChords ? '' : ' hide-chords'}`}>
         {wrapped.map((line, i) => {
           const hasChords = line.chords.length > 0;
+          // The rest of a chord row too wide for the screen: just the chords, right under it.
+          if (line.chordsOnly) {
+            return (
+              <div key={i} className="line">
+                <div className="chords">{renderChordLine(line.chords)}</div>
+              </div>
+            );
+          }
           return (
             <div key={i} className="line">
               {hasChords && <div> </div>}

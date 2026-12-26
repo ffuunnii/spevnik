@@ -40,15 +40,51 @@ function wrapLine(line: Line, max: number, indent: string): Line[] {
   return [first, ...wrapLine(second, max, indent)];
 }
 
+/** A wrapped line; `chordsOnly` rows continue the chords of the row above and have no text. */
+export interface WrappedLine extends Line {
+  chordsOnly?: boolean;
+}
+
+/** Where each chord really ends up in `renderChordLine` (collisions push chords to the right). */
+function placeChords(chords: Chord[]): { chord: string; start: number; end: number }[] {
+  let end = 0;
+  return chords.map(({ chord, pos }) => {
+    const start = Math.max(pos, end > 0 ? end + 1 : 0);
+    end = start + chord.length;
+    return { chord, start, end };
+  });
+}
+
+/**
+ * A chord row can be wider than its text (an intro "E C#m F#m H…" over "Medzihra", or chords
+ * after the last word). The chords that don't fit move to chords-only rows below, starting at
+ * the song's indentation and keeping their spacing. A single chord wider than the screen stays.
+ */
+function fitChords(line: WrappedLine, max: number, indent: number): WrappedLine[] {
+  const placed = placeChords(line.chords);
+  const cut = placed.findIndex((p) => p.end > max);
+  if (cut === -1) return [line];
+  // Already starts at the indentation: moving it would change nothing.
+  if (cut === 0 && placed[0].start <= indent) return [line];
+  const shift = placed[cut].start - indent;
+  const kept: WrappedLine = { ...line, chords: line.chords.slice(0, cut) };
+  const moved: WrappedLine = {
+    text: '',
+    chordsOnly: true,
+    chords: placed.slice(cut).map((p) => ({ chord: p.chord, pos: p.start - shift })),
+  };
+  return [kept, ...fitChords(moved, max, indent)];
+}
+
 /**
  * Breaks lines longer than `max` characters at a space. Continuation lines get the song's
  * most common indentation and carry the chords that belonged to their part of the line.
- * Never mutates the input.
+ * Chord rows wider than `max` continue on chords-only rows. Never mutates the input.
  */
-export function wrapLines(lines: Line[], max = MAX_LINE_LENGTH): Line[] {
+export function wrapLines(lines: Line[], max = MAX_LINE_LENGTH): WrappedLine[] {
   const indents = lines.map((l) => l.text.search(/\S/)).filter((i) => i >= 0);
   const indent = ' '.repeat(mostCommon(indents));
-  return lines.flatMap((line) => wrapLine(line, max, indent));
+  return lines.flatMap((line) => wrapLine(line, max, indent)).flatMap((line) => fitChords(line, max, indent.length));
 }
 
 /** Renders the chords of one line as a string of chord names placed at their columns. */

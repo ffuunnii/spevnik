@@ -100,6 +100,32 @@ describe('songFormat', () => {
     expect(wrapLines([unbreakable], 36)).toEqual([unbreakable]);
   });
 
+  it('continues a chord row wider than the screen on chords-only rows (song 251, Medzihra)', () => {
+    const chords = 'E C#m F#m H E H E C#m F#m H E C#'.split(' ').map((chord, i) => ({ chord, pos: 8 + i * 4 }));
+    const rows = wrapLines([{ text: 'Medzihra ', chords }], 36);
+    expect(rows.length).toBeGreaterThan(1);
+    expect(rows.every((r) => renderChordLine(r.chords).length <= 36)).toBe(true);
+    expect(rows[0].text).toBe('Medzihra ');
+    expect(rows.slice(1).every((r) => r.chordsOnly && r.text === '')).toBe(true);
+    // Every chord is kept, in order.
+    expect(rows.flatMap((r) => r.chords.map((c) => c.chord))).toEqual(chords.map((c) => c.chord));
+  });
+
+  it('moves chords hanging past a short line down, keeping their spacing', () => {
+    const rows = wrapLines([{ text: 'ako nás Boh ľúbi', chords: [{ chord: 'A', pos: 0 }, { chord: 'E', pos: 36 }, { chord: 'H', pos: 39 }] }], 36);
+    expect(rows[0].chords).toEqual([{ chord: 'A', pos: 0 }]);
+    expect(rows[1]).toEqual({ text: '', chordsOnly: true, chords: [{ chord: 'E', pos: 0 }, { chord: 'H', pos: 3 }] });
+  });
+
+  it('keeps one space between chords pushed together and leaves a single too-wide chord alone', () => {
+    const rows = wrapLines([{ text: 'x', chords: [{ chord: 'Am', pos: 30 }, { chord: 'G', pos: 31 }, { chord: 'D', pos: 33 }] }], 34);
+    expect(rows.map((r) => renderChordLine(r.chords).trim())).toEqual(['Am G', 'D']);
+    expect(rows.every((r) => renderChordLine(r.chords).length <= 34)).toBe(true);
+    expect(rows.flatMap((r) => r.chords.map((c) => c.chord))).toEqual(['Am', 'G', 'D']);
+    const wide = { text: '', chords: [{ chord: 'Cmaj7/G#add9sus4', pos: 0 }] };
+    expect(wrapLines([wide], 10)).toEqual([wide]);
+  });
+
   it('does not mutate its input', () => {
     const input = [{ text: 'a '.repeat(30), chords: [{ chord: 'C', pos: 40 }] }];
     const copy = structuredClone(input);

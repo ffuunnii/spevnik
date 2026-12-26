@@ -1,5 +1,5 @@
 import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonItem, IonLabel, IonList, IonModal, IonPage, IonPopover, useIonActionSheet, useIonRouter } from '@ionic/react';
-import { createOutline, ellipsisVertical, listOutline, musicalNote, musicalNoteOutline, musicalNotesOutline, optionsOutline, trashOutline } from 'ionicons/icons';
+import { createOutline, documentTextOutline, ellipsisVertical, listOutline, musicalNote, musicalNoteOutline, musicalNotesOutline, optionsOutline, printOutline, trashOutline } from 'ionicons/icons';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { deleteSong } from '../api';
@@ -11,7 +11,10 @@ import { PageHeader } from '../components/PageHeader';
 import { Projector } from '../components/Projector';
 import { SongDisplayOptions } from '../components/SongDisplayOptions';
 import { SongText } from '../components/SongText';
+import type { PrintJob } from '../components/PrintSheet';
+import { useAuth } from '../context/AuthContext';
 import { DEFAULT_COLOR, useData } from '../context/DataContext';
+import { usePrint, usePrintDefault } from '../context/PrintContext';
 import { useSettings } from '../context/SettingsContext';
 import { useIsPhone } from '../hooks/useIsPhone';
 import { useLongPress } from '../hooks/useLongPress';
@@ -19,7 +22,7 @@ import { useApiAction, useConfirm } from '../hooks/useNotify';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useTranspose } from '../hooks/useTranspose';
 import { cssVars } from '../lib/cssVars';
-import { formatSemitones, transposeChord } from '../lib/transpose';
+import { formatSemitones, transposeLines } from '../lib/transpose';
 import './SongDetail.css';
 
 export default function SongDetail() {
@@ -42,14 +45,14 @@ export default function SongDetail() {
   const song = songById.get(id);
   const songRecordings = useMemo(() => recordings.filter((r) => r.song_id === id), [recordings, id]);
   const songSheets = useMemo(() => sheets.filter((s) => s.song_id === id), [sheets, id]);
-  const lines = useMemo(
-    () =>
-      transpose === 0 || !song
-        ? (song?.content ?? [])
-        : song.content.map((l) => ({ ...l, chords: l.chords.map((c) => ({ ...c, chord: transposeChord(c.chord, transpose) })) })),
-    [song, transpose],
-  );
+  const lines = useMemo(() => transposeLines(song?.content ?? [], transpose), [song, transpose]);
   const projectorSongs = useMemo(() => (song ? [song] : []), [song]);
+  const { isAdmin } = useAuth();
+  const { print } = usePrint();
+  // Printed as shown: in the current key, with or without chords.
+  const printJob = (chords: boolean): PrintJob | null =>
+    song ? { songs: [{ title: song.name, lines, transpose }], chords } : null;
+  usePrintDefault(useMemo(() => printJob(showChords), [song, lines, transpose, showChords])); // eslint-disable-line react-hooks/exhaustive-deps
 
   usePageTitle(song?.name);
 
@@ -71,12 +74,19 @@ export default function SongDetail() {
     );
   };
 
-  const actions = [
-    { text: 'Pridať do playlistu', icon: listOutline, handler: () => setPlaylistModalOpen(true) },
-    { text: 'Upraviť akordy a text', icon: musicalNotesOutline, handler: () => router.push(`/songchords/${song.id}`) },
-    { text: 'Upraviť pieseň', icon: createOutline, handler: () => router.push(`/songedit/${song.id}`) },
-    { text: 'Vymazať pieseň', icon: trashOutline, danger: true, handler: () => void remove() },
+  const printItems = [
+    { text: 'Tlačiť s akordmi', icon: printOutline, handler: () => print(printJob(true)!) },
+    { text: 'Tlačiť len text', icon: documentTextOutline, handler: () => print(printJob(false)!) },
   ];
+  const actions: { text: string; icon: string; danger?: boolean; handler: () => void }[] = isAdmin
+    ? [
+        { text: 'Pridať do playlistu', icon: listOutline, handler: () => setPlaylistModalOpen(true) },
+        { text: 'Upraviť akordy a text', icon: musicalNotesOutline, handler: () => router.push(`/songchords/${song.id}`) },
+        { text: 'Upraviť pieseň', icon: createOutline, handler: () => router.push(`/songedit/${song.id}`) },
+        ...printItems,
+        { text: 'Vymazať pieseň', icon: trashOutline, danger: true, handler: () => void remove() },
+      ]
+    : printItems;
 
   // Phones: a sheet from the bottom, within reach of the thumb. Wider screens: a menu under the button.
   const showActions = (e: Event) => {
@@ -112,11 +122,9 @@ export default function SongDetail() {
               <IonButton onClick={(e) => setOptionsEvent(e.nativeEvent)} aria-label="Zobrazenie">
                 <IonIcon slot="icon-only" icon={optionsOutline} />
               </IonButton>
-              <AdminOnly>
-                <IonButton onClick={(e) => showActions(e.nativeEvent)} aria-label="Viac">
-                  <IonIcon slot="icon-only" icon={ellipsisVertical} />
-                </IonButton>
-              </AdminOnly>
+              <IonButton onClick={(e) => showActions(e.nativeEvent)} aria-label="Viac">
+                <IonIcon slot="icon-only" icon={ellipsisVertical} />
+              </IonButton>
             </>
           }
         />

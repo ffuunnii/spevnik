@@ -8,6 +8,7 @@ import { RequireAdmin } from './components/AdminOnly';
 import { ApiProgress } from './components/ApiProgress';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
+import { PrintProvider } from './context/PrintContext';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
 import CategoryPage from './pages/CategoryPage';
 import HelpPage from './pages/HelpPage';
@@ -94,9 +95,11 @@ export default function App() {
         <SettingsProvider>
           <AuthProvider>
             <DataProvider>
-              <IonReactRouter>
-                <Tabs />
-              </IonReactRouter>
+              <PrintProvider>
+                <IonReactRouter>
+                  <Tabs />
+                </IonReactRouter>
+              </PrintProvider>
             </DataProvider>
           </AuthProvider>
         </SettingsProvider>

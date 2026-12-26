@@ -11,8 +11,9 @@
   font-size: calc(var(--font-scale, 1) * 1em);
   position: relative;
   width: 100%;
-  display: flex;
-  justify-content: center;
+  /* Centred with margins, not flexbox: a song wider than the screen then scrolls from its left
+     edge instead of being cut off on both sides. */
+  overflow-x: auto;
 }
 
 /* Hidden ten characters wide, to measure how many characters fit on a line. */
@@ -24,6 +25,8 @@
 }
 
 .song-text {
+  width: max-content;
+  margin: 0 auto;
   padding: 16px 8px 8px;
   white-space: pre;
   font-family: var(--song-font);
